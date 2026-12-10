@@ -557,22 +557,72 @@
           </div>
         </div>
 
-        <div class="field" style="margin-bottom: 14px;">
-          <label for="in-activity">每周运动频率</label>
-          <select id="in-activity">
-            <option value="1.2">久坐办公 (几乎不运动 ×1.2)</option>
-            <option value="1.375">轻度活动 (每周 1–2 次 ×1.375)</option>
-            <option value="1.5" selected>规律训练 (每周 3–4 次 ×1.5)</option>
-            <option value="1.65">高强度训练 (每周 5–6 次 ×1.65)</option>
-          </select>
+        <div class="form-grid" style="margin-bottom: 12px;">
+          <div class="field">
+            <label for="in-activity">我的运动频率</label>
+            <select id="in-activity">
+              <option value="1.2">久坐办公 (×1.2)</option>
+              <option value="1.375">轻度 1–2次 (×1.375)</option>
+              <option value="1.5" selected>规律 3–4次 (×1.5)</option>
+              <option value="1.65">高强度 5–6次 (×1.65)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="in-people">👥 备餐人数</label>
+            <select id="in-people">
+              <option value="1">1 人（仅自己）</option>
+              <option value="2" selected>2 人（我 + 女朋友）</option>
+              <option value="3">3 人合餐</option>
+              <option value="4">4 人合餐</option>
+            </select>
+          </div>
         </div>
 
-        <div class="field">
-          <label>饮食模式</label>
+        <div class="field" style="margin-bottom: 12px;">
+          <label>我的饮食模式</label>
           <div class="goal-pills" id="goal-pills">
             <button type="button" class="goal-pill active" data-goal="cut">🔥 无痛减脂<br><small>-450 kcal</small></button>
             <button type="button" class="goal-pill" data-goal="maintain">⚖️ 保持塑形<br><small>TDEE 平衡</small></button>
             <button type="button" class="goal-pill" data-goal="bulk">💪 干净增肌<br><small>+300 kcal</small></button>
+          </div>
+        </div>
+
+        <!-- Partner / Girlfriend Profile (shown when people >= 2) -->
+        <div id="partner-panel" style="padding-top:12px;border-top:1px dashed var(--border);margin-top:8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <span style="font-size:0.82rem;font-weight:700;color:#db2777;">💗 女朋友 / 第 2 位成员数据</span>
+            <span id="p2-kcal-badge" style="font-size:0.74rem;font-weight:700;color:#be185d;background:#fdf2f8;padding:2px 8px;border-radius:999px;">1,520 kcal/天</span>
+          </div>
+          <div class="form-grid" style="margin-bottom:8px;">
+            <div class="field">
+              <label for="p2-weight">体重 (kg)</label>
+              <input id="p2-weight" type="number" min="35" max="150" value="52" />
+            </div>
+            <div class="field">
+              <label for="p2-height">身高 (cm)</label>
+              <input id="p2-height" type="number" min="140" max="210" value="165" />
+            </div>
+            <div class="field">
+              <label for="p2-age">年龄</label>
+              <input id="p2-age" type="number" min="16" max="80" value="26" />
+            </div>
+            <div class="field">
+              <label for="p2-activity">运动频率</label>
+              <select id="p2-activity">
+                <option value="1.2">久坐 (×1.2)</option>
+                <option value="1.375" selected>轻度 1–2次 (×1.375)</option>
+                <option value="1.5">规律 3–4次 (×1.5)</option>
+                <option value="1.65">高强度 (×1.65)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="p2-goal">女朋友目标</label>
+            <select id="p2-goal">
+              <option value="cut" selected>🔥 轻盈减脂 (-300 kcal)</option>
+              <option value="maintain">⚖️ 保持塑形 (TDEE 平衡)</option>
+              <option value="bulk">💪 紧致增肌 (+200 kcal)</option>
+            </select>
           </div>
         </div>
       </div>
@@ -582,18 +632,18 @@
         <div>
           <div class="macro-top">
             <div>
-              <div style="font-size:0.78rem;font-weight:700;color:var(--primary-dark);text-transform:uppercase;letter-spacing:0.04em;">每日推荐总热量</div>
-              <div class="kcal-big"><span id="out-kcal">2,120</span> <span style="font-size:1rem;font-weight:600;color:var(--muted);">kcal / 天</span></div>
-              <div class="kcal-sub" id="out-formula">基础代谢 BMR 1,716 kcal · 维持消耗 TDEE 2,574 kcal</div>
+              <div id="out-kcal-label" style="font-size:0.78rem;font-weight:700;color:var(--primary-dark);text-transform:uppercase;letter-spacing:0.04em;">每日家庭总热量（2 人合计）</div>
+              <div class="kcal-big"><span id="out-kcal">3,640</span> <span style="font-size:1rem;font-weight:600;color:var(--muted);">kcal / 天</span></div>
+              <div class="kcal-sub" id="out-formula">我 2,120 kcal + 女朋友 1,520 kcal · BMR 合计 2,949 kcal</div>
             </div>
             <div class="stat-chips">
               <div class="stat-chip">
-                <span style="color:var(--muted);">饮水目标</span>
-                <strong id="out-water">2.5 L</strong>
+                <span style="color:var(--muted);">合计饮水</span>
+                <strong id="out-water">4.3 L</strong>
               </div>
               <div class="stat-chip">
-                <span style="color:var(--muted);">膳食纤维</span>
-                <strong id="out-fiber">30 g+</strong>
+                <span style="color:var(--muted);">合计纤维</span>
+                <strong id="out-fiber">51 g+</strong>
               </div>
               <div class="stat-chip">
                 <span style="color:var(--muted);">今日已吃</span>
@@ -605,26 +655,26 @@
           <div class="macro-bars">
             <div class="macro-box">
               <div class="macro-box-head">
-                <span>🥩 蛋白质 (2.0g/kg)</span>
-                <span id="pct-p" style="color:var(--primary-dark);">27%</span>
+                <span>🥩 合计蛋白质</span>
+                <span id="pct-p" style="color:var(--primary-dark);">26%</span>
               </div>
-              <div class="macro-grams"><span id="out-p">144</span>g</div>
+              <div class="macro-grams"><span id="out-p">238</span>g</div>
               <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--primary);"></div></div>
             </div>
             <div class="macro-box">
               <div class="macro-box-head">
-                <span>🍚 优质碳水</span>
-                <span id="pct-c" style="color:var(--blue);">43%</span>
+                <span>🍚 合计碳水</span>
+                <span id="pct-c" style="color:var(--blue);">45%</span>
               </div>
-              <div class="macro-grams"><span id="out-c">228</span>g</div>
+              <div class="macro-grams"><span id="out-c">410</span>g</div>
               <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--blue);"></div></div>
             </div>
             <div class="macro-box">
               <div class="macro-box-head">
-                <span>🥑 健康脂肪</span>
-                <span id="pct-f" style="color:var(--accent);">30%</span>
+                <span>🥑 合计脂肪</span>
+                <span id="pct-f" style="color:var(--accent);">29%</span>
               </div>
-              <div class="macro-grams"><span id="out-f">70</span>g</div>
+              <div class="macro-grams"><span id="out-f">117</span>g</div>
               <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--accent);"></div></div>
             </div>
           </div>
@@ -638,7 +688,7 @@
     <div class="tabs-bar">
       <button class="tab-btn active" data-tab="plan">📅 一周 7 天食谱</button>
       <button class="tab-btn" data-tab="prep">🧊 备餐流程与保存法</button>
-      <button class="tab-btn" data-tab="grocery">🛒 美超采购清单 (~$65/周 · Costco + Trader Joe's)</button>
+      <button id="tab-btn-grocery" class="tab-btn" data-tab="grocery">🛒 美超采购清单 (~$112/周 · 2人合计)</button>
     </div>
 
     <!-- TAB 1: 7-DAY MEAL PLAN -->
@@ -733,6 +783,15 @@
     age: document.getElementById('in-age'),
     sex: document.getElementById('in-sex'),
     activity: document.getElementById('in-activity'),
+    people: document.getElementById('in-people'),
+    partnerPanel: document.getElementById('partner-panel'),
+    p2Weight: document.getElementById('p2-weight'),
+    p2Height: document.getElementById('p2-height'),
+    p2Age: document.getElementById('p2-age'),
+    p2Activity: document.getElementById('p2-activity'),
+    p2Goal: document.getElementById('p2-goal'),
+    p2Badge: document.getElementById('p2-kcal-badge'),
+    kcalLabel: document.getElementById('out-kcal-label'),
     kcal: document.getElementById('out-kcal'),
     formula: document.getElementById('out-formula'),
     bmi: document.getElementById('bmi-badge'),
@@ -748,42 +807,76 @@
     splitRow: document.getElementById('meal-split-row')
   };
 
+  function calcPerson(w, h, age, sex, act, goal) {
+    const bmr = 10 * w + 6.25 * h - 5 * age + (sex === 'male' ? 5 : -161);
+    const tdee = bmr * act;
+    const delta = goal === 'cut' ? (sex === 'male' ? -450 : -300) : goal === 'bulk' ? (sex === 'male' ? 300 : 200) : 0;
+    const targetKcal = Math.max(1200, Math.round((tdee + delta) / 10) * 10);
+    const pMult = goal === 'cut' ? 2.0 : goal === 'bulk' ? 2.1 : 1.9;
+    const proteinG = Math.round(w * pMult);
+    const fatRatio = goal === 'cut' ? 0.29 : 0.27;
+    const fatG = Math.round((targetKcal * fatRatio) / 9);
+    const carbsG = Math.max(70, Math.round((targetKcal - proteinG * 4 - fatG * 9) / 4));
+    return { w, bmr, tdee, targetKcal, proteinG, carbsG, fatG };
+  }
+
   function calcNutrition() {
     const w = Math.max(40, Math.min(180, parseFloat(els.weight.value) || 72));
     const h = Math.max(140, Math.min(220, parseFloat(els.height.value) || 181));
     const age = Math.max(16, Math.min(80, parseFloat(els.age.value) || 28));
     const sex = els.sex.value;
     const act = parseFloat(els.activity.value) || 1.5;
+    const peopleCount = Math.max(1, Math.min(4, parseInt(els.people.value, 10) || 2));
 
     const bmi = w / Math.pow(h / 100, 2);
     const bmiLabel = bmi < 18.5 ? '偏瘦' : bmi < 24 ? '标准' : bmi < 28 ? '微胖' : '超重';
     els.bmi.textContent = `BMI ${bmi.toFixed(1)} · ${bmiLabel}`;
 
-    const bmr = 10 * w + 6.25 * h - 5 * age + (sex === 'male' ? 5 : -161);
-    const tdee = bmr * act;
-    const delta = currentGoal === 'cut' ? -450 : currentGoal === 'bulk' ? 300 : 0;
-    const targetKcal = Math.max(1400, Math.round((tdee + delta) / 10) * 10);
+    const p1 = calcPerson(w, h, age, sex, act, currentGoal);
+    els.partnerPanel.classList.toggle('hidden', peopleCount < 2);
 
-    // Protein: 2.0g/kg for cut, 1.9g/kg maintain, 2.1g/kg bulk
-    const pMult = currentGoal === 'cut' ? 2.0 : currentGoal === 'bulk' ? 2.1 : 1.9;
-    const proteinG = Math.round(w * pMult);
-    const fatRatio = currentGoal === 'cut' ? 0.29 : 0.27;
-    const fatG = Math.round((targetKcal * fatRatio) / 9);
-    const carbsG = Math.max(80, Math.round((targetKcal - proteinG * 4 - fatG * 9) / 4));
+    let totalKcal = p1.targetKcal;
+    let totalP = p1.proteinG;
+    let totalC = p1.carbsG;
+    let totalF = p1.fatG;
+    let totalWater = w * 0.035;
+    let formulaText = `我 ${p1.targetKcal.toLocaleString()} kcal (BMR ${Math.round(p1.bmr)})`;
 
-    const totalMacroKcal = proteinG * 4 + carbsG * 4 + fatG * 9;
-    const pctP = Math.round((proteinG * 4 / totalMacroKcal) * 100);
-    const pctC = Math.round((carbsG * 4 / totalMacroKcal) * 100);
+    if (peopleCount >= 2) {
+      const w2 = Math.max(35, Math.min(150, parseFloat(els.p2Weight.value) || 52));
+      const h2 = Math.max(140, Math.min(210, parseFloat(els.p2Height.value) || 165));
+      const a2 = Math.max(16, Math.min(80, parseFloat(els.p2Age.value) || 26));
+      const act2 = parseFloat(els.p2Activity.value) || 1.375;
+      const g2 = els.p2Goal.value || 'cut';
+      const p2 = calcPerson(w2, h2, a2, 'female', act2, g2);
+      els.p2Badge.textContent = `${p2.targetKcal.toLocaleString()} kcal/天`;
+
+      const extraCopies = peopleCount - 1;
+      totalKcal += p2.targetKcal * extraCopies;
+      totalP += p2.proteinG * extraCopies;
+      totalC += p2.carbsG * extraCopies;
+      totalF += p2.fatG * extraCopies;
+      totalWater += (w2 * 0.035) * extraCopies;
+
+      formulaText = peopleCount === 2
+        ? `我 ${p1.targetKcal.toLocaleString()} + 女朋友 ${p2.targetKcal.toLocaleString()} kcal · 两人每日合计`
+        : `我 ${p1.targetKcal.toLocaleString()} + 第2位 ${p2.targetKcal.toLocaleString()} ×${extraCopies} · 共${peopleCount}人合计`;
+    }
+
+    const totalMacroKcal = totalP * 4 + totalC * 4 + totalF * 9;
+    const pctP = Math.round((totalP * 4 / totalMacroKcal) * 100);
+    const pctC = Math.round((totalC * 4 / totalMacroKcal) * 100);
     const pctF = 100 - pctP - pctC;
 
-    els.kcal.textContent = targetKcal.toLocaleString();
-    els.formula.textContent = `基础代谢 BMR ${Math.round(bmr).toLocaleString()} kcal · 维持消耗 TDEE ${Math.round(tdee).toLocaleString()} kcal`;
-    els.water.textContent = `${(w * 0.035).toFixed(1)} L`;
-    els.fiber.textContent = `${Math.round(targetKcal / 1000 * 14)} g+`;
+    els.kcalLabel.textContent = peopleCount > 1 ? `每日家庭总热量（${peopleCount} 人合计）` : '每日推荐总热量（1 人）';
+    els.kcal.textContent = totalKcal.toLocaleString();
+    els.formula.textContent = formulaText;
+    els.water.textContent = `${totalWater.toFixed(1)} L`;
+    els.fiber.textContent = `${Math.round(totalKcal / 1000 * 14)} g+`;
 
-    els.p.textContent = proteinG;
-    els.c.textContent = carbsG;
-    els.f.textContent = fatG;
+    els.p.textContent = totalP;
+    els.c.textContent = totalC;
+    els.f.textContent = totalF;
     els.pctP.textContent = `${pctP}%`;
     els.pctC.textContent = `${pctC}%`;
     els.pctF.textContent = `${pctF}%`;
@@ -797,12 +890,20 @@
     els.splitRow.innerHTML = splits.map(([label, r]) => `
       <div class="split-pill">
         <span>${label}</span>
-        <strong>${Math.round(targetKcal * r)} kcal</strong>
-        <span style="font-size:0.72rem;">P ${Math.round(proteinG*r)}g · C ${Math.round(carbsG*r)}g</span>
+        <strong>${Math.round(totalKcal * r)} kcal</strong>
+        <span style="font-size:0.72rem;">P ${Math.round(totalP*r)}g · C ${Math.round(totalC*r)}g</span>
       </div>
     `).join('');
 
-    return { targetKcal, proteinG, carbsG, fatG };
+    return { targetKcal: totalKcal, proteinG: totalP, carbsG: totalC, fatG: totalF, peopleCount, p1Kcal: p1.targetKcal };
+  }
+
+  function scaleIngredient(text, mult) {
+    return text.replace(/(\d+(?:\.\d+)?)\s*(g|ml|个|片|根|颗|勺|碗)/gi, (_, num, unit) => {
+      const val = parseFloat(num) * mult;
+      const rounded = unit === 'g' || unit === 'ml' ? Math.round(val / 5) * 5 : Math.round(val * 10) / 10;
+      return `${rounded}${unit}`;
+    });
   }
 
   // =========================================================================
@@ -954,26 +1055,29 @@
   function getDayMeals(dayIdx, nutrition) {
     const mult = nutrition.targetKcal / 2120;
     const wInfo = getWaveInfo(dayIdx);
+    const ppl = nutrition.peopleCount;
     const raw = [
-      { slot: '早餐 Breakfast', slotKey: 'bf', ...getMealFor(dayIdx, 'bf', BREAKFAST_POOL, wInfo.wave) },
-      { slot: `午餐 Lunch (${wInfo.label}备${wInfo.span}份)`, slotKey: 'ln', ...getMealFor(dayIdx, 'ln', LUNCH_POOL, wInfo.wave) },
-      { slot: '加餐 Snack', slotKey: 'sn', ...getMealFor(dayIdx, 'sn', SNACK_POOL, wInfo.wave) },
-      { slot: `晚餐 Dinner (${wInfo.label}备${wInfo.span}份)`, slotKey: 'dn', ...getMealFor(dayIdx, 'dn', DINNER_POOL, wInfo.wave) }
+      { slot: `早餐 Breakfast (${ppl}人份)`, slotKey: 'bf', ...getMealFor(dayIdx, 'bf', BREAKFAST_POOL, wInfo.wave) },
+      { slot: `午餐 Lunch (${wInfo.label}备${wInfo.span * ppl}份)`, slotKey: 'ln', ...getMealFor(dayIdx, 'ln', LUNCH_POOL, wInfo.wave) },
+      { slot: `加餐 Snack (${ppl}人份)`, slotKey: 'sn', ...getMealFor(dayIdx, 'sn', SNACK_POOL, wInfo.wave) },
+      { slot: `晚餐 Dinner (${wInfo.label}备${wInfo.span * ppl}份)`, slotKey: 'dn', ...getMealFor(dayIdx, 'dn', DINNER_POOL, wInfo.wave) }
     ];
     return raw.map(m => {
       const p = Math.round(m.p * mult);
       const c = Math.round(m.c * mult);
       const f = Math.round(m.f * mult);
       const kcal = p * 4 + c * 4 + f * 9;
-      return { ...m, p, c, f, kcal };
+      const items = m.items.map(it => scaleIngredient(it, mult));
+      return { ...m, items, p, c, f, kcal };
     });
   }
 
   function renderPlan() {
     const nutrition = calcNutrition();
     const curWave = getWaveInfo(activeDay);
+    const totalBoxes = curWave.span * nutrition.peopleCount;
     document.getElementById('wave-summary').textContent =
-      `${curWave.label}备餐 · ${curWave.daysText} · 全程 4°C 冷藏新鲜`;
+      `${curWave.label}备餐 · ${curWave.daysText} · ${nutrition.peopleCount}人共备 ${totalBoxes} 盒 · 4°C冷藏`;
 
     document.querySelectorAll('[data-freq]').forEach(btn => {
       btn.classList.toggle('checked', parseInt(btn.dataset.freq, 10) === prepFreq);
@@ -1047,35 +1151,38 @@
   });
 
   // =========================================================================
-  // 3. GROCERY LIST (Costco + Trader Joe's in USD + Separate 中超调料)
+  // 3. GROCERY LIST (Auto-scaled by Household People Count!)
   // =========================================================================
   const GROCERY_CATS = [
     {
-      cat: '🏬 Costco 大包装囤货区（折合本周用量 ~$34）',
+      cat: '🏬 Costco 大包装囤货区',
+      scale: true,
       items: [
-        ['Kirkland 鸡胸肉 / 去皮鸡腿肉 (分装袋)', '3 lb 本周用量 (~$9.50)'],
-        ['Kirkland 冷冻生大虾仁 (Tail-Off Raw Shrimp)', '1.2 lb (~$8.50)'],
-        ['巴沙鱼 / 虹鳟鱼 / 罗非鱼柳 (Frozen Fish Fillets)', '1.5 lb (~$7.50)'],
-        ['瘦牛肉片 / 93% Lean Ground Beef / Sirloin', '1 lb (~$6.50)'],
-        ['Pasture-Raised 有机鸡蛋 (24枚装)', '本周吃 16 个 (~$4.50)'],
-        ['Kirkland 糙米藜麦混合装 / 传统燕麦片', '本周用量 (~$2.50)']
+        ['Kirkland 鸡胸肉 / 去皮鸡腿肉 (分装袋)', 3.0, 'lb', 9.50],
+        ['Kirkland 冷冻生大虾仁 (Tail-Off Raw Shrimp)', 1.2, 'lb', 8.50],
+        ['巴沙鱼 / 虹鳟鱼 / 罗非鱼柳 (Frozen Fish Fillets)', 1.5, 'lb', 7.50],
+        ['瘦牛肉片 / 93% Lean Ground Beef / Sirloin', 1.0, 'lb', 6.50],
+        ['Pasture-Raised 有机鸡蛋 (24枚装)', 16, '个', 4.50],
+        ['Kirkland 糙米藜麦混合装 / 传统燕麦片', 1.5, 'lb', 2.50]
       ]
     },
     {
-      cat: '🛒 Trader Joe\'s 生鲜蔬果与轻食区（本周 ~$31）',
+      cat: '🛒 Trader Joe\'s 生鲜蔬果与轻食区',
+      scale: true,
       items: [
-        ['Broccolini / Organic Broccoli Florets (西兰花)', '2 袋 (~$5.98)'],
-        ['French Green Beans / Sugar Snap Peas (四季豆/荷兰豆)', '2 袋 (~$5.38)'],
-        ['Baby Spinach / Romaine Hearts (菠菜/油麦菜生菜)', '2 袋 (~$4.98)'],
-        ['Japanese Sweet Potatoes / Murasaki 紫薯 & 贝贝南瓜', '2.5 lb (~$4.49)'],
-        ['Persian Cucumbers (小黄瓜) & Campari 番茄 & 香菇', '各 1 盒 (~$7.47)'],
-        ['Nonfat Greek Yogurt (无糖希腊酸奶) & 香蕉/蓝莓', '1 桶 + 1 串 (~$5.48)'],
-        ['Organic Tofu (嫩豆腐/老豆腐) & TJ\'s 橄榄油喷雾', '2 盒 (~$3.98)']
+        ['Broccolini / Organic Broccoli Florets (西兰花)', 2, '袋', 5.98],
+        ['French Green Beans / Sugar Snap Peas (四季豆/荷兰豆)', 2, '袋', 5.38],
+        ['Baby Spinach / Romaine Hearts (菠菜/油麦菜生菜)', 2, '袋', 4.98],
+        ['Japanese Sweet Potatoes / Murasaki 紫薯 & 贝贝南瓜', 2.5, 'lb', 4.49],
+        ['Persian Cucumbers (小黄瓜) & Campari 番茄 & 香菇', 1, '套', 7.47],
+        ['Nonfat Greek Yogurt (无糖希腊酸奶) & 香蕉/蓝莓', 1, '套', 5.48],
+        ['Organic Tofu (嫩豆腐/老豆腐) & TJ\'s 橄榄油喷雾', 2, '盒', 3.98]
       ]
     },
     {
       cat: '🏮 中国超市调料专区（99 Ranch / H Mart / Weee! · 单独采购）',
       fullWidth: true,
+      scale: false,
       items: [
         ['🔥 新奥尔良烤翅腌料 (味好美/极美滋 New Orleans Marinade)', '1–2 袋 (~$2.99) · 鸡胸/鸡腿封神腌料'],
         ['🥢 海天/李锦记 薄盐生抽 & 减盐蚝油', '各 1 瓶 (~$6.50) · 炒菜锁水必备'],
@@ -1088,22 +1195,47 @@
   ];
 
   function renderGrocery() {
-    document.getElementById('grocery-grid').innerHTML = GROCERY_CATS.map((group, gi) => `
-      <div class="card" ${group.fullWidth ? 'style="grid-column: 1 / -1;"' : ''}>
-        <h3 class="card-title">${group.cat}</h3>
-        <div ${group.fullWidth ? 'style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 14px;"' : ''}>
-          ${group.items.map(([name, qty], ii) => {
-            const k = `${gi}-${ii}`;
-            const chk = Boolean(saved.grocery[k]);
-            return `
-              <label class="g-item ${chk ? 'checked' : ''}" onclick="toggleGrocery('${k}')">
-                <span>${chk ? '☑' : '☐'} ${name}</span>
-                <span style="font-size:0.78rem;font-weight:600;color:var(--muted);">${qty}</span>
-              </label>`;
-          }).join('')}
-        </div>
-      </div>
-    `).join('');
+    const nutrition = calcNutrition();
+    const mult = nutrition.targetKcal / 2120;
+    let weeklyUsd = 0;
+
+    const cardsHtml = GROCERY_CATS.map((group, gi) => {
+      let groupTotal = 0;
+      const itemsHtml = group.items.map((item, ii) => {
+        const k = `${gi}-${ii}`;
+        const chk = Boolean(saved.grocery[k]);
+        let name, qtyText;
+        if (group.scale) {
+          const [rawName, baseAmt, unit, basePrice] = item;
+          name = rawName;
+          const scaledAmt = unit === '个' ? Math.round(baseAmt * mult) : Math.round(baseAmt * mult * 10) / 10;
+          const scaledPrice = basePrice * mult;
+          groupTotal += scaledPrice;
+          weeklyUsd += scaledPrice;
+          qtyText = `${scaledAmt} ${unit} (~$${scaledPrice.toFixed(2)})`;
+        } else {
+          [name, qtyText] = item;
+        }
+        return `
+          <label class="g-item ${chk ? 'checked' : ''}" onclick="toggleGrocery('${k}')">
+            <span>${chk ? '☑' : '☐'} ${name}</span>
+            <span style="font-size:0.78rem;font-weight:600;color:var(--muted);">${qtyText}</span>
+          </label>`;
+      }).join('');
+
+      const titleSuffix = group.scale ? `（本周约 $${Math.round(groupTotal)}）` : '';
+      return `
+        <div class="card" ${group.fullWidth ? 'style="grid-column: 1 / -1;"' : ''}>
+          <h3 class="card-title">${group.cat}${titleSuffix}</h3>
+          <div ${group.fullWidth ? 'style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 14px;"' : ''}>
+            ${itemsHtml}
+          </div>
+        </div>`;
+    }).join('');
+
+    document.getElementById('grocery-grid').innerHTML = cardsHtml;
+    document.getElementById('tab-btn-grocery').textContent =
+      `🛒 美超采购清单 (~$${Math.round(weeklyUsd)}/周 · ${nutrition.peopleCount}人合计)`;
   }
 
   window.toggleGrocery = k => {
@@ -1115,9 +1247,10 @@
   // =========================================================================
   // 4. EVENT LISTENERS
   // =========================================================================
-  [els.weight, els.height, els.age, els.sex, els.activity].forEach(el => {
-    el.addEventListener('input', renderPlan);
-    el.addEventListener('change', renderPlan);
+  const allInputs = [els.weight, els.height, els.age, els.sex, els.activity, els.people, els.p2Weight, els.p2Height, els.p2Age, els.p2Activity, els.p2Goal];
+  allInputs.forEach(el => {
+    el.addEventListener('input', () => { renderPlan(); renderGrocery(); });
+    el.addEventListener('change', () => { renderPlan(); renderGrocery(); });
   });
 
   document.querySelectorAll('[data-goal]').forEach(btn => {
@@ -1126,6 +1259,7 @@
       btn.classList.add('active');
       currentGoal = btn.dataset.goal;
       renderPlan();
+      renderGrocery();
     });
   });
 
