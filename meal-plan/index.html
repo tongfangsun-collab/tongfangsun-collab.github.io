@@ -656,17 +656,19 @@
             <div class="macro-box">
               <div class="macro-box-head">
                 <span>🥩 合计蛋白质</span>
-                <span id="pct-p" style="color:var(--primary-dark);">26%</span>
+                <span id="pct-p" style="color:var(--primary-dark);">28%</span>
               </div>
-              <div class="macro-grams"><span id="out-p">238</span>g</div>
+              <div class="macro-grams"><span id="out-p">248</span>g</div>
+              <div id="sub-p" style="font-size:0.74rem;color:var(--muted);margin-bottom:6px;">我 144g + 她 104g</div>
               <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--primary);"></div></div>
             </div>
             <div class="macro-box">
               <div class="macro-box-head">
                 <span>🍚 合计碳水</span>
-                <span id="pct-c" style="color:var(--blue);">45%</span>
+                <span id="pct-c" style="color:var(--blue);">43%</span>
               </div>
-              <div class="macro-grams"><span id="out-c">410</span>g</div>
+              <div class="macro-grams"><span id="out-c">383</span>g</div>
+              <div id="sub-c" style="font-size:0.74rem;color:var(--muted);margin-bottom:6px;">我 228g + 她 155g</div>
               <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--blue);"></div></div>
             </div>
             <div class="macro-box">
@@ -674,10 +676,14 @@
                 <span>🥑 合计脂肪</span>
                 <span id="pct-f" style="color:var(--accent);">29%</span>
               </div>
-              <div class="macro-grams"><span id="out-f">117</span>g</div>
+              <div class="macro-grams"><span id="out-f">114</span>g</div>
+              <div id="sub-f" style="font-size:0.74rem;color:var(--muted);margin-bottom:6px;">我 70g + 她 44g</div>
               <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--accent);"></div></div>
             </div>
           </div>
+
+          <!-- Per-person P / C / F Breakdown -->
+          <div id="person-breakdown" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;"></div>
         </div>
 
         <div class="meal-split-row" id="meal-split-row"></div>
@@ -880,6 +886,57 @@
     els.pctP.textContent = `${pctP}%`;
     els.pctC.textContent = `${pctC}%`;
     els.pctF.textContent = `${pctF}%`;
+
+    const subP = document.getElementById('sub-p');
+    const subC = document.getElementById('sub-c');
+    const subF = document.getElementById('sub-f');
+    const pb = document.getElementById('person-breakdown');
+
+    if (peopleCount >= 2) {
+      const w2 = Math.max(35, Math.min(150, parseFloat(els.p2Weight.value) || 52));
+      const h2 = Math.max(140, Math.min(210, parseFloat(els.p2Height.value) || 165));
+      const a2 = Math.max(16, Math.min(80, parseFloat(els.p2Age.value) || 26));
+      const p2 = calcPerson(w2, h2, a2, 'female', parseFloat(els.p2Activity.value) || 1.375, els.p2Goal.value || 'cut');
+      const mul2 = peopleCount - 1;
+      const p2Suffix = mul2 > 1 ? ` ×${mul2}` : '';
+
+      subP.textContent = `我 ${p1.proteinG}g + 她 ${p2.proteinG}g${p2Suffix}`;
+      subC.textContent = `我 ${p1.carbsG}g + 她 ${p2.carbsG}g${p2Suffix}`;
+      subF.textContent = `我 ${p1.fatG}g + 她 ${p2.fatG}g${p2Suffix}`;
+
+      pb.classList.remove('hidden');
+      pb.innerHTML = [
+        { title: `🧑 我 (${w}kg · ${h}cm)`, color: '#059669', bg: '#ecfdf5', bd: '#a7f3d0', d: p1 },
+        { title: `💗 女朋友 (${w2}kg · ${h2}cm)${p2Suffix}`, color: '#be185d', bg: '#fdf2f8', bd: '#fbcfe8', d: p2 }
+      ].map(({ title, color, bg, bd, d }) => `
+        <div style="background:${bg};border:1px solid ${bd};border-radius:12px;padding:12px 14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:0.8rem;font-weight:700;color:${color};">${title}</span>
+            <span style="font-size:0.84rem;font-weight:800;color:var(--text);">${d.targetKcal.toLocaleString()} kcal</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:0.76rem;">
+            <div style="background:#fff;border-radius:8px;padding:6px 8px;">
+              <span style="color:var(--muted);display:block;">蛋白质</span>
+              <strong>${d.proteinG}g</strong>
+            </div>
+            <div style="background:#fff;border-radius:8px;padding:6px 8px;">
+              <span style="color:var(--muted);display:block;">碳水</span>
+              <strong>${d.carbsG}g</strong>
+            </div>
+            <div style="background:#fff;border-radius:8px;padding:6px 8px;">
+              <span style="color:var(--muted);display:block;">脂肪</span>
+              <strong>${d.fatG}g</strong>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    } else {
+      subP.textContent = `每公斤体重 ${(p1.proteinG / w).toFixed(1)}g`;
+      subC.textContent = `提供每日主要能量`;
+      subF.textContent = `维持激素与脂溶性吸收`;
+      pb.classList.add('hidden');
+      pb.innerHTML = '';
+    }
 
     const splits = [
       ['🌅 早餐 (25%)', 0.25],
