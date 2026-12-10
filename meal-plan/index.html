@@ -643,6 +643,14 @@
 
     <!-- TAB 1: 7-DAY MEAL PLAN -->
     <section id="tab-plan">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:0.82rem;font-weight:700;color:var(--muted);">备餐频率：</span>
+          <button type="button" class="btn-sm checked" data-freq="3">🔥 一周 3 次（每次备 2–3 天 · 全程 4°C 冷藏）</button>
+          <button type="button" class="btn-sm" data-freq="2">⏱️ 一周 2 次（每次备 3–4 天 · 省时版）</button>
+        </div>
+        <span id="wave-summary" style="font-size:0.8rem;font-weight:600;color:var(--primary-dark);background:var(--primary-soft);padding:5px 12px;border-radius:999px;">第 1 轮备餐 · 一次准备 2 天份</span>
+      </div>
       <div class="days-row" id="days-row"></div>
       <div class="meals-grid" id="meals-grid"></div>
     </section>
@@ -651,38 +659,35 @@
     <section id="tab-prep" class="hidden">
       <div class="sop-grid">
         <div class="sop-card">
-          <span class="sop-tag">结合 BV1hs421379U · 帅soserious</span>
-          <h3>⏱️ 周末 90 分钟无痛备餐流水线</h3>
+          <span class="sop-tag">一周 2–3 次 · 每次 35 分钟搞定</span>
+          <h3>⏱️ 单轮快手备餐流水线（一次做 2–3 天的量）</h3>
           <ul>
-            <li><strong>0–15 min（主食先下锅）</strong>：糙米 + 黑米 + 藜麦（或燕麦米）淘洗进电饭煲；红薯/玉米进蒸锅。</li>
-            <li><strong>15–45 min（蛋白质并行）</strong>：鸡胸肉切块/蝴蝶刀切薄，分 3 种腌料（黑椒蒜香、照烧低糖、奥尔良孜然）；牛肉逆纹切条；巴沙鱼/虾仁解冻擦干。</li>
-            <li><strong>45–75 min（少油快熟）</strong>：烤箱/空气炸锅 190°C 烤 15 分钟批量出肉；同时用不粘锅少油喷雾炒香菇滑蛋、番茄巴沙鱼等家常菜。</li>
-            <li><strong>75–90 min（焯水+分装）</strong>：西兰花、四季豆、胡萝卜加几滴油盐水焯 90 秒保持翠绿，按 <strong>1 拳主食 : 1 掌肉 : 2 拳蔬菜</strong> 装盒放凉。</li>
+            <li><strong>第 1 轮（周日晚 · 备周一二 2 天份）</strong>：电饭煲煮 2 天份糙米藜麦饭 + 空气炸锅/不粘锅烤 2 份新奥尔良鸡胸 + 西兰花焯水。</li>
+            <li><strong>第 2 轮（周二晚 · 备周三四 2 天份）</strong>：1 锅炖番茄巴沙鱼 + 凉拌鸡丝/虾仁，换换口味完全不吃腻。</li>
+            <li><strong>第 3 轮（周四晚 · 备周五六日 3 天份）</strong>：瘦牛肉粒炒彩椒 + 烤时蔬 + 紫薯蒸好分装 3 盒，周末轻松过。</li>
+            <li><strong>黄金分装比例</strong>：每盒按 <strong>1 拳主食 : 1 掌肉 : 2 拳蔬菜</strong>，35 分钟就能出 2–3 天的主力午晚餐！</li>
           </ul>
         </div>
 
         <div class="sop-card">
-          <span class="sop-tag">结合 BV1Fg411U775 · lunaVita</span>
-          <h3>🧊 高性价比一周备餐：科学保存与复热</h3>
+          <span class="sop-tag">告别冷冻柴肉 · 全程 4°C 冷藏</span>
+          <h3>🧊 2–3 天鲜度保存与微波复热法则</h3>
           <ul>
-            <li><strong>Day 1 – Day 2（冷藏区 4°C）</strong>：直接放冷藏室，2 天内吃完，绿叶菜（生菜/菠菜/油麦菜）优先安排在前两天。</li>
-            <li><strong>Day 3 – Day 7（冷冻区 -18°C）</strong>：彻底放凉后密封进冷冻室！<strong>前一天晚上挪到冷藏室缓慢解冻</strong>，第二天口感几乎和现做一样。</li>
-            <li><strong>防串味 &amp; 卫生铁律</strong>：分装一定要用<strong>干净公筷</strong>，不要用沾过口水的筷子夹菜进便当盒。</li>
-            <li><strong>微波炉不干柴秘诀</strong>：复热前在米饭和鸡胸肉上<strong>洒 1 小勺清水</strong>或盖一张湿厨房纸，中高火转 2.5–3 分钟即可爆汁。</li>
+            <li><strong>全程 4°C 冷藏即可（免冷冻）</strong>：因为每次只备 2–3 天的量，熟食放 4°C 冷藏室完全安全，<strong>不用冷冻再解冻</strong>，肉质和脆嫩度保留 95%！</li>
+            <li><strong>绿叶菜也能轻松吃</strong>：菠菜、油麦菜、小黄瓜、西兰花 2–3 天内吃掉依然翠绿爽脆。</li>
+            <li><strong>卫生分装铁律</strong>：备餐刚出锅分装时用<strong>干净公筷</strong>，等稍微放凉（不烫手）再盖盖进冰箱，避免水汽凝结。</li>
+            <li><strong>微波复热爆汁技巧</strong>：盒盖留缝，在米饭和肉上<strong>洒 1 小勺清水</strong>，中高火转 2 分钟即可像刚出锅一样。</li>
           </ul>
         </div>
 
         <div class="sop-card">
-          <span class="sop-tag">结合 BV1dX4y1w7cA · 二美食记</span>
-          <h3>🍳 中式家常刷脂不痛苦调味公式</h3>
+          <span class="sop-tag">结合 BV1dX4y1w7cA &amp; BV1hs421379U</span>
+          <h3>🍳 中式家常刷脂调味公式</h3>
           <ul>
             <li><strong>万能少油煎肉法</strong>：鸡胸肉加 1 勺生抽 + 半勺蚝油 + 黑胡椒 + 1 勺淀粉 + 少许清水抓匀锁水，不粘锅喷薄油中火煎，嫩到像鸡腿。</li>
-            <li><strong>灵魂低卡酱汁</strong>：
-              <br>• 蒜香醋汁：蒜末 + 小米辣 + 2 勺生抽 + 2 勺香醋 + 代糖
-              <br>• 番茄浓汁：去皮番茄丁小火熬出沙 + 少许盐和黑胡椒
-              <br>• 照烧汁：生抽 2 : 味淋/料酒 1 : 零卡糖 0.5
-            </li>
-            <li><strong>加餐防暴食</strong>：下午 4 点如果饿，喝无糖黑咖啡/茶 + 15g 原味坚果或 1 根小黄瓜，晚餐就不会暴饮暴食。</li>
+            <li><strong>新奥尔良空气炸锅版</strong>：鸡胸/去皮鸡腿肉加新奥尔良腌料 + 1 勺料酒抓匀腌 15 分钟，190°C 烤 14 分钟直接出 2–3 天的量。</li>
+            <li><strong>灵魂低卡蘸汁</strong>：蒜末 + 小米辣 + 2 勺生抽 + 2 勺镇江香醋 + 零卡代糖；或番茄丁小火熬出浓汁。</li>
+            <li><strong>加餐防暴食</strong>：下午 4 点喝黑咖啡/茶 + 15g 坚果或 Trader Joe's 小黄瓜，晚餐就不会暴饮暴食。</li>
           </ul>
         </div>
       </div>
@@ -924,20 +929,36 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
   }
 
-  function getMealFor(dayIdx, slotKey, pool, defaultIdx) {
-    const key = `${dayIdx}-${slotKey}`;
-    const idx = (saved.swaps[key] !== undefined ? saved.swaps[key] : defaultIdx) % pool.length;
-    return { ...pool[idx], idx, key };
+  let prepFreq = saved.prepFreq || 3; // 3 = 3次/周 (2,2,3天), 2 = 2次/周 (3,4天)
+
+  function getWaveInfo(dayIdx) {
+    if (prepFreq === 3) {
+      if (dayIdx <= 1) return { wave: 0, label: '第1轮', span: 2, prepDay: dayIdx === 0, daysText: '周一–周二 (2天)' };
+      if (dayIdx <= 3) return { wave: 1, label: '第2轮', span: 2, prepDay: dayIdx === 2, daysText: '周三–周四 (2天)' };
+      return { wave: 2, label: '第3轮', span: 3, prepDay: dayIdx === 4, daysText: '周五–周日 (3天)' };
+    } else {
+      if (dayIdx <= 2) return { wave: 0, label: '第1轮', span: 3, prepDay: dayIdx === 0, daysText: '周一–周三 (3天)' };
+      return { wave: 1, label: '第2轮', span: 4, prepDay: dayIdx === 3, daysText: '周四–周日 (4天)' };
+    }
+  }
+
+  function getMealFor(dayIdx, slotKey, pool, waveIdx) {
+    // Lunch & Dinner are batch-cooked per wave (2-3 days per session); Breakfast & Snack can vary lightly
+    const isBatchSlot = (slotKey === 'ln' || slotKey === 'dn');
+    const swapKey = isBatchSlot ? `w${prepFreq}-${waveIdx}-${slotKey}` : `${dayIdx}-${slotKey}`;
+    const defaultIdx = isBatchSlot ? waveIdx * 2 : dayIdx;
+    const idx = (saved.swaps[swapKey] !== undefined ? saved.swaps[swapKey] : defaultIdx) % pool.length;
+    return { ...pool[idx], idx, swapKey, eatenKey: `${dayIdx}-${slotKey}`, isBatchSlot };
   }
 
   function getDayMeals(dayIdx, nutrition) {
-    // Scale portion note gently if goal is bulk vs cut
     const mult = nutrition.targetKcal / 2120;
+    const wInfo = getWaveInfo(dayIdx);
     const raw = [
-      { slot: '早餐 Breakfast', slotKey: 'bf', ...getMealFor(dayIdx, 'bf', BREAKFAST_POOL, dayIdx) },
-      { slot: '午餐 Lunch (主备餐)', slotKey: 'ln', ...getMealFor(dayIdx, 'ln', LUNCH_POOL, dayIdx) },
-      { slot: '加餐 Snack', slotKey: 'sn', ...getMealFor(dayIdx, 'sn', SNACK_POOL, dayIdx) },
-      { slot: '晚餐 Dinner', slotKey: 'dn', ...getMealFor(dayIdx, 'dn', DINNER_POOL, dayIdx) }
+      { slot: '早餐 Breakfast', slotKey: 'bf', ...getMealFor(dayIdx, 'bf', BREAKFAST_POOL, wInfo.wave) },
+      { slot: `午餐 Lunch (${wInfo.label}备${wInfo.span}份)`, slotKey: 'ln', ...getMealFor(dayIdx, 'ln', LUNCH_POOL, wInfo.wave) },
+      { slot: '加餐 Snack', slotKey: 'sn', ...getMealFor(dayIdx, 'sn', SNACK_POOL, wInfo.wave) },
+      { slot: `晚餐 Dinner (${wInfo.label}备${wInfo.span}份)`, slotKey: 'dn', ...getMealFor(dayIdx, 'dn', DINNER_POOL, wInfo.wave) }
     ];
     return raw.map(m => {
       const p = Math.round(m.p * mult);
@@ -950,16 +971,24 @@
 
   function renderPlan() {
     const nutrition = calcNutrition();
+    const curWave = getWaveInfo(activeDay);
+    document.getElementById('wave-summary').textContent =
+      `${curWave.label}备餐 · ${curWave.daysText} · 全程 4°C 冷藏新鲜`;
 
-    // Render 7 day pills
+    document.querySelectorAll('[data-freq]').forEach(btn => {
+      btn.classList.toggle('checked', parseInt(btn.dataset.freq, 10) === prepFreq);
+    });
+
+    // Render 7 day pills grouped by prep wave
     document.getElementById('days-row').innerHTML = DAYS.map((name, i) => {
       const meals = getDayMeals(i, nutrition);
       const dayKcal = meals.reduce((s, m) => s + m.kcal, 0);
-      const storageTag = i < 2 ? '🧊冷藏' : '❄️冷冻';
+      const w = getWaveInfo(i);
+      const tag = w.prepDay ? `🍳${w.label}开做` : `🧊${w.label}复热`;
       return `
         <button class="day-pill ${i === activeDay ? 'active' : ''}" onclick="selectDay(${i})">
           <div class="d-name">${name}</div>
-          <div class="d-kcal">${dayKcal} kcal · ${storageTag}</div>
+          <div class="d-kcal">${dayKcal} kcal · ${tag}</div>
         </button>`;
     }).join('');
 
@@ -967,7 +996,7 @@
     const meals = getDayMeals(activeDay, nutrition);
     let eatenKcal = 0;
     document.getElementById('meals-grid').innerHTML = meals.map(m => {
-      const isDone = Boolean(saved.eaten[m.key]);
+      const isDone = Boolean(saved.eaten[m.eatenKey]);
       if (isDone) eatenKcal += m.kcal;
       return `
         <article class="meal-card ${isDone ? 'done' : ''}">
@@ -986,8 +1015,8 @@
             <span>🥑 F ${m.f}g</span>
           </div>
           <div class="meal-actions">
-            <button class="btn-sm" onclick="swapMeal('${m.slotKey}', ${m.idx})">🔄 换一换</button>
-            <button class="btn-sm ${isDone ? 'checked' : ''}" onclick="toggleEaten('${m.key}')">
+            <button class="btn-sm" onclick="swapMeal('${m.swapKey}', ${m.idx})">${m.isBatchSlot ? '🔄 换本轮菜谱' : '🔄 换一换'}</button>
+            <button class="btn-sm ${isDone ? 'checked' : ''}" onclick="toggleEaten('${m.eatenKey}')">
               ${isDone ? '✅ 已打卡' : '○ 标记已吃'}
             </button>
           </div>
@@ -998,8 +1027,8 @@
   }
 
   window.selectDay = i => { activeDay = i; renderPlan(); };
-  window.swapMeal = (slotKey, curIdx) => {
-    saved.swaps[`${activeDay}-${slotKey}`] = curIdx + 1;
+  window.swapMeal = (swapKey, curIdx) => {
+    saved.swaps[swapKey] = curIdx + 1;
     saveState();
     renderPlan();
   };
@@ -1008,6 +1037,14 @@
     saveState();
     renderPlan();
   };
+  document.querySelectorAll('[data-freq]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      prepFreq = parseInt(btn.dataset.freq, 10);
+      saved.prepFreq = prepFreq;
+      saveState();
+      renderPlan();
+    });
+  });
 
   // =========================================================================
   // 3. GROCERY LIST (Costco + Trader Joe's in USD + Separate 中超调料)
