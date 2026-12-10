@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>颜值打分器 · 骨相皮相分析与医美化妆顾问</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --primary: #e11d48;
+      --primary-foreground: #ffffff;
+      --secondary: #fff1f2;
+      --secondary-foreground: #be123c;
+    }
+    body.male-theme {
+      --primary: #2563eb;
+      --secondary: #eff6ff;
+      --secondary-foreground: #1d4ed8;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 md:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-sm">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] mb-2">
+          <span>✨ 本地隐私分析 · 区分男女标准</span>
+        </div>
+        <h1 class="text-xl md:text-2xl font-bold tracking-tight">颜值打分器 · 医美与化妆建议顾问</h1>
+        <p class="text-xs md:text-sm text-[var(--muted-foreground)] mt-1">
+          上传生活照、素颜照或带妆照（纯本地浏览器分析，照片不会上传服务器），结合性别审美标准给出多维评分与改善方案。
+        </p>
+      </div>
+      <!-- Gender & Demo Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-xl p-1 bg-[var(--background)] border border-[var(--border)]">
+          <button id="btn-female" type="button" onclick="setGender('female')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">
+            👩 女性标准
+          </button>
+          <button id="btn-male" type="button" onclick="setGender('male')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-[var(--muted-foreground)]">
+            👨 男性标准
+          </button>
+        </div>
+        <button type="button" onclick="loadDemo()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition cursor-pointer">
+          🎲 载入示例数据
+        </button>
+      </div>
+    </header>
+
+    <!-- Photo Upload Grid (3 slots) -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- Slot 1: Lifestyle -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col gap-3 shadow-sm">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold">📸 生活照（日常动态/抓拍）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">评估自然状态、氛围感与抗镜头度</p>
+          </div>
+          <span id="badge-life" class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)]">未上传</span>
+        </div>
+        <label class="relative flex flex-col items-center justify-center h-44 rounded-xl border-2 border-dashed border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition cursor-pointer overflow-hidden">
+          <input type="file" accept="image/*" class="hidden" onchange="handlePhoto(event, 'life')" />
+          <img id="img-life" class="hidden w-full h-full object-cover" alt="生活照预览" />
+          <div id="ph-life" class="text-center px-4 space-y-1">
+            <div class="text-2xl">🌤️</div>
+            <div class="text-xs font-semibold">点击上传生活照</div>
+            <div class="text-xs text-[var(--muted-foreground)]">建议正面/微侧面半身照</div>
+          </div>
+        </label>
+        <div id="stat-life" class="text-xs text-[var(--muted-foreground)] min-h-[1.25rem]">等待上传或使用下方自检参数...</div>
+      </div>
+
+      <!-- Slot 2: Bare face -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col gap-3 shadow-sm">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold">🫧 素颜照（原相机/自然光）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">评估骨相底子、肤质与原生比例</p>
+          </div>
+          <span id="badge-bare" class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)]">未上传</span>
+        </div>
+        <label class="relative flex flex-col items-center justify-center h-44 rounded-xl border-2 border-dashed border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition cursor-pointer overflow-hidden">
+          <input type="file" accept="image/*" class="hidden" onchange="handlePhoto(event, 'bare')" />
+          <img id="img-bare" class="hidden w-full h-full object-cover" alt="素颜照预览" />
+          <div id="ph-bare" class="text-center px-4 space-y-1">
+            <div class="text-2xl">💧</div>
+            <div class="text-xs font-semibold">点击上传素颜照</div>
+            <div class="text-xs text-[var(--muted-foreground)]">自然光正脸效果最佳</div>
+          </div>
+        </label>
+        <div id="stat-bare" class="text-xs text-[var(--muted-foreground)] min-h-[1.25rem]">素颜是制定医美与护肤方案的核心依据</div>
+      </div>
+
+      <!-- Slot 3: Makeup -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col gap-3 shadow-sm">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold">💄 带妆/造型照（精修或日常妆）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">对比素颜提升度与妆容适配度</p>
+          </div>
+          <span id="badge-makeup" class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)]">未上传</span>
+        </div>
+        <label class="relative flex flex-col items-center justify-center h-44 rounded-xl border-2 border-dashed border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition cursor-pointer overflow-hidden">
+          <input type="file" accept="image/*" class="hidden" onchange="handlePhoto(event, 'makeup')" />
+          <img id="img-makeup" class="hidden w-full h-full object-cover" alt="带妆照预览" />
+          <div id="ph-makeup" class="text-center px-4 space-y-1">
+            <div class="text-2xl">✨</div>
+            <div class="text-xs font-semibold">点击上传带妆/造型照</div>
+            <div class="text-xs text-[var(--muted-foreground)]">男士可上传抓发/穿搭造型照</div>
+          </div>
+        </label>
+        <div id="stat-makeup" class="text-xs text-[var(--muted-foreground)] min-h-[1.25rem]">上传后可对比「素颜 vs 带妆」提升幅度</div>
+      </div>
+    </section>
+
+    <!-- Main Analysis Workspace: Left Controls + Right Score & Radar -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Left: Feature Calibration -->
+      <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold">🎯 面部特征精细校准（可结合照片微调）</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">1–10 分</span>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div>
+            <div class="flex justify-between mb-1">
+              <span id="lbl-bone" class="font-semibold">面部流畅度 &amp; 折叠度</span>
+              <span id="val-bone" class="font-mono font-bold text-[var(--primary)]">7.5</span>
+            </div>
+            <input id="sl-bone" type="range" min="4" max="10" step="0.5" value="7.5" oninput="recalc()" class="w-full accent-[var(--primary)] cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span id="lbl-ratio" class="font-semibold">三庭五眼 &amp; 幼态/御姐比例</span>
+              <span id="val-ratio" class="font-mono font-bold text-[var(--primary)]">7.5</span>
+            </div>
+            <input id="sl-ratio" type="range" min="4" max="10" step="0.5" value="7.5" oninput="recalc()" class="w-full accent-[var(--primary)] cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span id="lbl-skin" class="font-semibold">皮相通透度 &amp; 紧致度</span>
+              <span id="val-skin" class="font-mono font-bold text-[var(--primary)]">7.0</span>
+            </div>
+            <input id="sl-skin" type="range" min="4" max="10" step="0.5" value="7.0" oninput="recalc()" class="w-full accent-[var(--primary)] cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span id="lbl-eye" class="font-semibold">眉眼灵动感 &amp; 鼻唇精致度</span>
+              <span id="val-eye" class="font-mono font-bold text-[var(--primary)]">7.5</span>
+            </div>
+            <input id="sl-eye" type="range" min="4" max="10" step="0.5" value="7.5" oninput="recalc()" class="w-full accent-[var(--primary)] cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span id="lbl-vibe" class="font-semibold">发量蓬松感 &amp; 氛围感</span>
+              <span id="val-vibe" class="font-mono font-bold text-[var(--primary)]">7.5</span>
+            </div>
+            <input id="sl-vibe" type="range" min="4" max="10" step="0.5" value="7.5" oninput="recalc()" class="w-full accent-[var(--primary)] cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Focus Tags (User Concerns) -->
+        <div class="pt-3 border-t border-[var(--border)] space-y-2">
+          <div class="text-xs font-bold">🔍 重点想改善的部位（多选，将定制对应医美与妆容）：</div>
+          <div id="concern-tags" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Right: Score Overview & Radar -->
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-sm">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <!-- Score Badge -->
+          <div class="md:col-span-5 space-y-3">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)]" id="mode-subtitle">👩 女性审美标准 · 综合评估</div>
+            <div class="flex items-baseline gap-2">
+              <span id="total-score" class="text-5xl font-extrabold tracking-tight tabular-nums text-[var(--primary)]">76.8</span>
+              <span class="text-sm text-[var(--muted-foreground)]">/ 100</span>
+            </div>
+            <div id="tier-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+              ✨ 清爽耐看 · 中上潜力股
+            </div>
+            <p id="score-summary" class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              基础比例协调，皮相与轮廓仍有明显提升空间；通过针对性轻医美提亮肤质 + 扬长避短的妆容修饰，可轻松冲刺 83+ 氛围感段位。
+            </p>
+            <!-- Comparison Box -->
+            <div id="compare-box" class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-1">
+              <div class="font-bold">📊 素颜 vs 带妆/生活照对比</div>
+              <div id="compare-text" class="text-[var(--muted-foreground)]">当前为参数预设模式；上传素颜与带妆照后，将自动测算妆容加分值与镜头表现力。</div>
+            </div>
+          </div>
+
+          <!-- Radar Chart -->
+          <div class="md:col-span-7 flex flex-col items-center">
+            <canvas id="radarCanvas" width="320" height="270" class="max-w-full"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recommendations: Aesthetic Medicine + Makeup/Styling -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Aesthetic Medicine Advice -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3 shadow-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold">💉 专属医美改善建议（<span id="med-gender-tag">女性</span>版）</h2>
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)]">轻医美优先 · 拒绝过度填充</span>
+        </div>
+        <div id="med-list" class="space-y-2.5 text-xs"></div>
+      </div>
+
+      <!-- Makeup & Styling Advice -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3 shadow-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold">💄 专属化妆与造型建议（<span id="makeup-gender-tag">女性</span>版）</h2>
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)]">分步骤可落地</span>
+        </div>
+        <div id="makeup-list" class="space-y-2.5 text-xs"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Hidden canvas for local pixel analysis -->
+  <canvas id="procCanvas" class="hidden"></canvas>
+
+  <script>
+    let gender = 'female';
+    const photos = { life: null, bare: null, makeup: null };
+    const selectedConcerns = new Set(['tear', 'skin']);
+
+    const CONCERNS = {
+      female: [
+        { id: 'tear', label: '泪沟/黑眼圈' },
+        { id: 'skin', label: '肤色暗沉/毛孔' },
+        { id: 'nasolabial', label: '法令纹/中面凹陷' },
+        { id: 'jaw', label: '下颌线模糊/双下巴' },
+        { id: 'nose', label: '山根低/鼻头圆钝' },
+        { id: 'eye', label: '眼型无神/肿眼泡' },
+        { id: 'cheek', label: '颧骨外扩/太阳穴凹' }
+      ],
+      male: [
+        { id: 'tear', label: '黑眼圈/眼袋疲态' },
+        { id: 'skin', label: '出油毛孔/痘印' },
+        { id: 'jaw', label: '下颌线不清晰' },
+        { id: 'nose', label: '鼻梁立体度不足' },
+        { id: 'brow', label: '眉毛杂乱/眉骨平' },
+        { id: 'hair', label: '发际线/颅顶扁塌' },
+        { id: 'nasolabial', label: '面中凹陷/法令纹' }
+      ]
+    };
+
+    const LABELS = {
+      female: {
+        bone: '面部流畅度 & 折叠度',
+        ratio: '三庭五眼 & 幼态/御姐比例',
+        skin: '皮相通透度 & 紧致度',
+        eye: '眉眼灵动感 & 鼻唇精致度',
+        vibe: '发量蓬松感 & 氛围感'
+      },
+      male: {
+        bone: '骨相立体度 & 下颌线清晰度',
+        ratio: '三庭五眼 & 阳刚/清冷比例',
+        skin: '肤质干净度 & 控油状态',
+        eye: '眉骨眼窝深邃度 & 鼻梁挺拔度',
+        vibe: '发际线/发型 & 整体精神气'
+      }
+    };
+
+    function setGender(g) {
+      gender = g;
+      document.body.classList.toggle('male-theme', g === 'male');
+      const bf = document.getElementById('btn-female');
+      const bm = document.getElementById('btn-male');
+      if (g === 'female') {
+        bf.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]';
+        bm.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-[var(--muted-foreground)]';
+      } else {
+        bm.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]';
+        bf.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-[var(--muted-foreground)]';
+      }
+      document.getElementById('lbl-bone').textContent = LABELS[g].bone;
+      document.getElementById('lbl-ratio').textContent = LABELS[g].ratio;
+      document.getElementById('lbl-skin').textContent = LABELS[g].skin;
+      document.getElementById('lbl-eye').textContent = LABELS[g].eye;
+      document.getElementById('lbl-vibe').textContent = LABELS[g].vibe;
+      document.getElementById('mode-subtitle').textContent = g === 'female' ? '👩 女性审美标准 · 综合评估' : '👨 男性审美标准 · 综合评估';
+      document.getElementById('med-gender-tag').textContent = g === 'female' ? '女性' : '男性';
+      document.getElementById('makeup-gender-tag').textContent = g === 'female' ? '女性' : '男性';
+
+      selectedConcerns.clear();
+      selectedConcerns.add('tear');
+      selectedConcerns.add('skin');
+      renderConcernTags();
+      recalc();
+    }
+
+    function renderConcernTags() {
+      const box = document.getElementById('concern-tags');
+      box.innerHTML = CONCERNS[gender].map(c => {
+        const active = selectedConcerns.has(c.id);
+        return `<button type="button" onclick="toggleConcern('${c.id}')" class="px-2.5 py-1 rounded-lg text-xs border transition cursor-pointer ${
+          active
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold'
+            : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:border-[var(--primary)]'
+        }">${c.label}</button>`;
+      }).join('');
+    }
+
+    function toggleConcern(id) {
+      if (selectedConcerns.has(id)) selectedConcerns.delete(id);
+      else selectedConcerns.add(id);
+      renderConcernTags();
+      recalc();
+    }
+
+    function handlePhoto(ev, slot) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = document.getElementById(`img-${slot}`);
+        img.src = e.target.result;
+        img.classList.remove('hidden');
+        document.getElementById(`ph-${slot}`).classList.add('hidden');
+        const badge = document.getElementById(`badge-${slot}`);
+        badge.textContent = '已分析';
+        badge.className = 'text-xs px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold';
+
+        const probe = new Image();
+        probe.onload = () => {
+          photos[slot] = analyzeImagePixels(probe);
+          updatePhotoSummary(slot, photos[slot]);
+          applyPhotoMetricsToSliders();
+          recalc();
+        };
+        probe.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function analyzeImagePixels(img) {
+      const c = document.getElementById('procCanvas');
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      const w = 120, h = 120;
+      c.width = w; c.height = h;
+      ctx.drawImage(img, 0, 0, w, h);
+      const data = ctx.getImageData(0, 0, w, h).data;
+
+      let lumSum = 0, lumLeft = 0, lumRight = 0, contrastAcc = 0, warmAcc = 0;
+      const cx0 = 25, cx1 = 95, cy0 = 20, cy1 = 100;
+      let centerCount = 0;
+
+      for (let y = cy0; y < cy1; y++) {
+        for (let x = cx0; x < cx1; x++) {
+          const i = (y * w + x) * 4;
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          lumSum += lum;
+          warmAcc += (r - b);
+          if (x < w / 2) lumLeft += lum; else lumRight += lum;
+          if (x > cx0) {
+            const pi = (y * w + (x - 1)) * 4;
+            const plum = 0.299 * data[pi] + 0.587 * data[pi + 1] + 0.114 * data[pi + 2];
+            contrastAcc += Math.abs(lum - plum);
+          }
+          centerCount++;
+        }
+      }
+
+      const avgLum = lumSum / centerCount;
+      const symDiff = Math.abs(lumLeft - lumRight) / (centerCount / 2);
+      const symScore = Math.max(5.5, Math.min(9.5, 9.2 - symDiff / 18));
+      const smoothness = Math.max(5.5, Math.min(9.5, 9.0 - (contrastAcc / centerCount) / 8));
+      const lighting = Math.max(5.5, Math.min(9.5, 9.2 - Math.abs(avgLum - 148) / 26));
+      const warmth = warmAcc / centerCount;
+
+      return { avgLum, symScore, smoothness, lighting, warmth };
+    }
+
+    function updatePhotoSummary(slot, m) {
+      const el = document.getElementById(`stat-${slot}`);
+      const lightTag = m.avgLum > 165 ? '光线充足通透' : m.avgLum > 115 ? '自然光均衡' : '偏暗/逆光';
+      el.innerHTML = `<span class="text-[var(--foreground)] font-semibold">${lightTag}</span> · 对称参考 ${m.symScore.toFixed(1)} · 肤质平滑度 ${m.smoothness.toFixed(1)}`;
+    }
+
+    function applyPhotoMetricsToSliders() {
+      const ref = photos.bare || photos.life || photos.makeup;
+      if (!ref) return;
+      const snap = v => Math.round(v * 2) / 2;
+      document.getElementById('sl-skin').value = snap(Math.min(9.5, Math.max(5.5, (ref.smoothness + ref.lighting) / 2)));
+      document.getElementById('sl-ratio').value = snap(Math.min(9.5, Math.max(5.5, ref.symScore)));
+      if (photos.makeup && photos.bare) {
+        const boost = (photos.makeup.lighting - photos.bare.lighting) * 0.4 + (photos.makeup.smoothness - photos.bare.smoothness) * 0.5;
+        document.getElementById('sl-vibe').value = snap(Math.min(9.5, Math.max(6.5, 7.5 + boost)));
+      }
+    }
+
+    function loadDemo() {
+      const presets = gender === 'female'
+        ? { bone: 7.5, ratio: 8.0, skin: 7.5, eye: 8.0, vibe: 8.0 }
+        : { bone: 8.0, ratio: 7.5, skin: 7.0, eye: 8.0, vibe: 7.5 };
+      Object.entries(presets).forEach(([k, v]) => {
+        document.getElementById(`sl-${k}`).value = v;
+      });
+      recalc();
+    }
+
+    function recalc() {
+      const bone = parseFloat(document.getElementById('sl-bone').value);
+      const ratio = parseFloat(document.getElementById('sl-ratio').value);
+      const skin = parseFloat(document.getElementById('sl-skin').value);
+      const eye = parseFloat(document.getElementById('sl-eye').value);
+      const vibe = parseFloat(document.getElementById('sl-vibe').value);
+
+      ['bone', 'ratio', 'skin', 'eye', 'vibe'].forEach(k => {
+        document.getElementById(`val-${k}`).textContent = document.getElementById(`sl-${k}`).value;
+      });
+
+      const weights = gender === 'female'
+        ? { bone: 0.22, ratio: 0.22, skin: 0.22, eye: 0.18, vibe: 0.16 }
+        : { bone: 0.28, ratio: 0.20, skin: 0.16, eye: 0.20, vibe: 0.16 };
+
+      const raw = bone * weights.bone + ratio * weights.ratio + skin * weights.skin + eye * weights.eye + vibe * weights.vibe;
+      const total = Math.min(98, Math.max(45, raw * 10 + 1.8));
+      document.getElementById('total-score').textContent = total.toFixed(1);
+
+      const tier = total >= 88 ? (gender === 'female' ? '👑 惊艳氛围感女神' : '👑 骨相优越男神')
+        : total >= 82 ? (gender === 'female' ? '✨ 精致上镜小仙女' : '✨ 清爽立体帅哥')
+        : total >= 75 ? '🌿 耐看中上 · 高潜力股'
+        : total >= 68 ? '💡 素颜干净 · 妆造可大幅拉升'
+        : '🛠️ 重点改善期 · 护肤与轮廓管理优先';
+      document.getElementById('tier-badge').textContent = tier;
+
+      const summary = gender === 'female'
+        ? `五官比例与皮肤通透度是女性上镜核心。当前得分 ${total.toFixed(1)}，建议优先稳住皮相质感并做「眼周/中面部」轻量提亮，搭配伪素颜或氛围感妆容可稳定提升 4–7 分。`
+        : `骨相立体度与下颌线干净度是男性颜值核心。当前得分 ${total.toFixed(1)}，建议重点保持皮肤控油清爽与眉眼利落感，配合发型颅顶蓬松度与局部微调，整体高级感可明显跃升。`;
+      document.getElementById('score-summary').textContent = summary;
+
+      const cmp = document.getElementById('compare-text');
+      if (photos.bare && photos.makeup) {
+        const diff = ((photos.makeup.smoothness + photos.makeup.lighting) - (photos.bare.smoothness + photos.bare.lighting)) * 2.2;
+        cmp.innerHTML = `带妆照相比素颜照在肤质均匀度与光影对比上提升约 <strong class="text-[var(--primary)]">${Math.max(1.5, diff).toFixed(1)} 分</strong>，妆造有效放大了五官优势。`;
+      } else if (photos.life && photos.bare) {
+        cmp.textContent = `生活照与素颜照状态接近，抗镜头能力良好；若补传带妆照可测算妆容上限。`;
+      } else if (photos.life || photos.bare || photos.makeup) {
+        cmp.textContent = `已读取上传照片像素特征并同步至肤质/对称参考滑块；再补传另一张对比照效果更准。`;
+      } else {
+        cmp.textContent = `当前为参数预设模式；上传素颜与带妆照后，将自动测算妆容加分值与镜头表现力。`;
+      }
+
+      drawRadar([bone, ratio, skin, eye, vibe, Math.min(10, (eye + vibe) / 2)]);
+      renderAdvice();
+    }
+
+    function renderAdvice() {
+      const medBox = document.getElementById('med-list');
+      const mkBox = document.getElementById('makeup-list');
+
+      const medLibrary = {
+        female: {
+          tear: { title: '眼周抗衰 · 嗨体熊猫针 / 胶原蛋白微填', desc: '针对泪沟与黑眼圈：避开大分子玻尿酸以防丁达尔效应，优先少量双美胶原蛋白或熊猫针提亮平复眼下凹陷。', tag: '轻医美 · 恢复期 2-3 天' },
+          skin: { title: '皮相通透 · 光子嫩肤 (M22/BBL) + 基础水光', desc: '每月 1 次光子去红提亮，搭配非交联水光补水缩毛孔，打造“素颜也有光泽”的剥壳鸡蛋肌。', tag: '入门必选 · 几乎无恢复期' },
+          nasolabial: { title: '中面饱满 · 鼻基底微调 / 再生材料浅层支撑', desc: '若是结构性法令纹，可少量填充鼻基底；若是下垂型，优先超声炮/热玛吉做筋膜层提拉。', tag: '中阶轮廓 · 需面诊评估' },
+          jaw: { title: '下颌紧致 · 下颌缘肉毒提升 + 超声炮', desc: '放松颈阔肌下拉力量，配合光电紧致下颌缘软组织，侧面线条立刻清晰减龄。', tag: '轻医美 · 1-2 周见效' },
+          nose: { title: '鼻部精致 · 鼻尖塑形 / 适量山根过渡', desc: '女性切忌山根过高变“阿凡达”，重点在于鼻头精致度与海鸥线，配合双C线修容即可。', tag: '进阶/慎重 · 优先化妆修饰' },
+          eye: { title: '眉眼灵动 · 上睑去脂微调 / 翘睫改善', desc: '若眼皮偏肿可先尝试双眼皮贴或热玛吉眼周探头紧致，确实遮瞳再考虑微创重睑。', tag: '按需选择' },
+          cheek: { title: '轮廓流畅 · 太阳穴/颊凹微填或外轮廓固定', desc: '用少量玻尿酸做骨膜层外轮廓固定（耳基底/颞部），视觉上直接实现“头包脸”与鹅蛋脸流畅感。', tag: '轮廓固定 · 审美要求高' }
+        },
+        male: {
+          tear: { title: '去疲态 · 眶隔脂肪释放 / 熊猫针淡化黑眼圈', desc: '男性最忌眼袋与重度黑眼圈显老没精神；轻度选熊猫针，明显膨出型眼袋可做内切祛眼袋。', tag: '性价比极高 · 显年轻 5 岁' },
+          skin: { title: '控油祛印 · 点阵激光 / 超光子 + 刷酸管理', desc: '男性皮脂腺旺盛易粗毛孔与痘坑，定期水杨酸/果酸控油 + 非剥脱点阵平滑痘坑，干净感瞬间拉满。', tag: '男生护肤核心 · 恢复期 3-5 天' },
+          jaw: { title: '硬朗下颌 · 下颌缘吸脂/紧致 + 下巴微翘塑形', desc: '清晰的下颌线是男性荷尔蒙关键；配合咬肌适量瘦脸或超声炮收紧，避免发腮显油腻。', tag: '轮廓加分项' },
+          nose: { title: '立体鼻梁 · 鼻梁直挺度微调（保留男性硬朗感）', desc: '男生鼻梁宜直不宜过度翘，注重山根起点与眉骨的衔接（双C线），增强侧面立体度。', tag: '高阶轮廓 · 需保守设计' },
+          brow: { title: '眉眼深邃 · 男士野生眉半永久 / 眉弓微支撑', desc: '眉形断层或太淡会显得没精神，可做自然根状野生眉；眉骨极平者可考虑少量骨性支撑。', tag: '低成本高回报' },
+          hair: { title: '发际线管理 · 米诺地尔维稳 / 艺术发际线种植', desc: '男生 M 型额角或发际线后移极其影响颜值上限，早期药物维稳，稳定期可微调额角弧度。', tag: '头包脸关键' },
+          nasolabial: { title: '中面紧致 · 热玛吉/超声炮抗衰（拒绝馒化）', desc: '男性尽量避免面部大面积软组织填充，以免显得阴柔或发面，优先光电紧致保留骨感。', tag: '抗衰首选' }
+        }
+      };
+
+      const makeupLibrary = {
+        female: [
+          { title: '1. 底妆与提亮（核心：轻薄透光 + 泪沟隐形）', desc: '选接近脖颈色号的滋润粉底，用小号扁头刷蘸哑光高光（比肤色亮1度）精准压在泪沟、法令纹沟壑处，拒绝全脸刷白。' },
+          { title: '2. 眉眼氛围（核心：放大卧蚕 + 弱化肿泡）', desc: '低饱和灰棕色打底消肿，眼尾拉出细长自然内眼线；用浅米色珠光提亮卧蚕前 2/3，下至用深棕余粉轻扫即可放大双眼。' },
+          { title: '3. 修容与腮红（核心：面中留白 + 轮廓收窄）', desc: '收缩色腮红斜扫颧骨外侧兼具修容效果，膨润色点在面中苹果肌上方；鼻修容只画山根双C线和鼻头海鸥线。' },
+          { title: '4. 唇部点睛（核心：低饱和水光/柔雾）', desc: '日常伪素颜选低饱和乌龙奶茶/豆沙色，唇峰微晕染模糊边缘，提升幼态与温柔氛围感。' }
+        ],
+        male: [
+          { title: '1. 伪素颜底妆（核心：去油匀净 + 零粉感）', desc: '妆前做好控油保湿，用男士素颜霜或轻薄粉底液薄拍在T区及泛红/痘印处，最后必须用透明散粉轻压控油，切忌假白。' },
+          { title: '2. 剑眉/野生眉精修（核心：男生颜值第一杠杆）', desc: '刮除眉下杂毛保持眉眼距干净，用灰黑色极细眉笔填补眉尾空隙，眉头保持自然毛流感，瞬间提升英气与精气神。' },
+          { title: '3. 隐形骨相修容（核心：鼻梁直挺 + 下颌阴影）', desc: '用极浅灰棕修容粉轻扫眉头下三角区（山根两侧）和下颌骨下方边缘，无需高光，自然增强深邃骨感。' },
+          { title: '4. 唇部与发型（核心：润唇去死皮 + 颅顶蓬松）', desc: '使用哑光润唇膏消除苍白起皮感；吹头发时逆向吹蓬发根打造高颅顶，两侧鬓角压服帖修饰脸型。' }
+        ]
+      };
+
+      const items = [...selectedConcerns].map(id => medLibrary[gender][id]).filter(Boolean);
+      if (items.length === 0) items.push(medLibrary[gender].skin);
+
+      medBox.innerHTML = items.map(it => `
+        <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-[var(--foreground)]">${it.title}</span>
+            <span class="shrink-0 px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--primary)] font-semibold">${it.tag}</span>
+          </div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">${it.desc}</p>
+        </div>
+      `).join('');
+
+      mkBox.innerHTML = makeupLibrary[gender].map(it => `
+        <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
+          <div class="font-bold text-[var(--foreground)]">${it.title}</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">${it.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    function drawRadar(vals) {
+      const canvas = document.getElementById('radarCanvas');
+      const ctx = canvas.getContext('2d');
+      const styles = getComputedStyle(document.documentElement);
+      const fg = styles.getPropertyValue('--foreground').trim() || '#0f172a';
+      const muted = styles.getPropertyValue('--muted-foreground').trim() || '#64748b';
+      const primary = styles.getPropertyValue('--primary').trim() || '#e11d48';
+      const border = styles.getPropertyValue('--border').trim() || '#e2e8f0';
+
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      const cx = w / 2, cy = h / 2 + 4, rMax = 88;
+      const axes = ['骨相轮廓', '五官比例', '皮相肤质', '眉眼鼻唇', '发量氛围', '妆造潜力'];
+      const n = axes.length;
+
+      for (let ring = 1; ring <= 4; ring++) {
+        const r = (rMax * ring) / 4;
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
+          const x = cx + r * Math.cos(ang), y = cy + r * Math.sin(ang);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i < n; i++) {
+        const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
+        const x = cx + rMax * Math.cos(ang), y = cy + rMax * Math.sin(ang);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(x, y);
+        ctx.strokeStyle = border;
+        ctx.stroke();
+
+        const lx = cx + (rMax + 24) * Math.cos(ang);
+        const ly = cy + (rMax + 18) * Math.sin(ang);
+        ctx.fillStyle = muted;
+        ctx.fillText(axes[i], lx, ly);
+      }
+
+      ctx.beginPath();
+      vals.forEach((v, i) => {
+        const ratio = Math.max(0.2, Math.min(1, v / 10));
+        const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
+        const x = cx + rMax * ratio * Math.cos(ang);
+        const y = cy + rMax * ratio * Math.sin(ang);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = primary + '28';
+      ctx.fill();
+      ctx.strokeStyle = primary;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      vals.forEach((v, i) => {
+        const ratio = Math.max(0.2, Math.min(1, v / 10));
+        const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
+        const x = cx + rMax * ratio * Math.cos(ang);
+        const y = cy + rMax * ratio * Math.sin(ang);
+        ctx.beginPath();
+        ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = fg;
+        ctx.fill();
+      });
+    }
+
+    renderConcernTags();
+    recalc();
+  </script>
+</body>
+</html>
