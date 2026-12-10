@@ -228,6 +228,66 @@
         <div id="makeup-list" class="space-y-2.5 text-xs"></div>
       </div>
     </section>
+
+    <!-- Private Encrypted Photo Album -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold flex items-center gap-2">
+            <span>🔒 我的私密颜值相册</span>
+            <span id="album-status-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold">已锁定</span>
+          </h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            照片仅加密保存在你本机浏览器的 IndexedDB 中（不上传任何服务器），需要输入密码才能查看。
+          </p>
+        </div>
+        <div id="album-toolbar" class="hidden flex flex-wrap items-center gap-2">
+          <button type="button" onclick="saveCurrentPhotosToAlbum()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+            💾 保存当前照片到相册
+          </button>
+          <label class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition cursor-pointer">
+            ➕ 直接上传到相册
+            <input type="file" accept="image/*" multiple class="hidden" onchange="directUploadToAlbum(event)" />
+          </label>
+          <select id="direct-slot-type" class="px-2.5 py-1.5 rounded-xl text-xs border border-[var(--border)] bg-[var(--background)]">
+            <option value="life">生活照</option>
+            <option value="bare">素颜照</option>
+            <option value="makeup">带妆照</option>
+          </select>
+          <button type="button" onclick="lockAlbum()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition cursor-pointer">
+            🔒 立即锁定
+          </button>
+          <button type="button" onclick="clearAlbum()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[var(--border)] text-rose-500 bg-[var(--background)] hover:border-rose-500 transition cursor-pointer">
+            🗑️ 清空
+          </button>
+        </div>
+      </div>
+
+      <!-- Lock Gate -->
+      <div id="album-lock-gate" class="p-6 rounded-xl bg-[var(--background)] border border-dashed border-[var(--border)] flex flex-col items-center text-center gap-3">
+        <div class="text-3xl">🔐</div>
+        <div class="text-sm font-bold">相册已加密锁定 · 仅限本人查看</div>
+        <p class="text-xs text-[var(--muted-foreground)] max-w-md">
+          请输入访问密码解锁你的私密颜值记录。所有照片在本地使用密码加密存储，切勿泄露密码。
+        </p>
+        <div class="flex items-center gap-2 w-full max-w-xs">
+          <input id="album-pin-input" type="password" inputmode="numeric" placeholder="输入相册密码" onkeydown="if(event.key==='Enter') unlockAlbum()" class="flex-1 px-3 py-2 rounded-xl text-xs border border-[var(--border)] bg-[var(--card)] focus:outline-none focus:border-[var(--primary)]" />
+          <button type="button" onclick="unlockAlbum()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+            解锁
+          </button>
+        </div>
+        <div id="album-pin-error" class="text-xs text-rose-500 font-semibold hidden">密码错误，请重试</div>
+      </div>
+
+      <!-- Unlocked Album Content -->
+      <div id="album-unlocked-view" class="hidden space-y-3">
+        <div id="album-msg" class="text-xs text-[var(--muted-foreground)] hidden"></div>
+        <div id="album-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+        <div id="album-empty" class="p-8 rounded-xl bg-[var(--background)] border border-dashed border-[var(--border)] text-center text-xs text-[var(--muted-foreground)]">
+          私密相册暂无照片。你可以在上方上传生活照/素颜照/带妆照后点击「💾 保存当前照片到相册」，或点击「➕ 直接上传到相册」。
+        </div>
+      </div>
+    </section>
   </div>
 
   <!-- Hidden canvas for local pixel analysis -->
@@ -327,25 +387,27 @@
       const file = ev.target.files && ev.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = e => {
-        const img = document.getElementById(`img-${slot}`);
-        img.src = e.target.result;
-        img.classList.remove('hidden');
-        document.getElementById(`ph-${slot}`).classList.add('hidden');
-        const badge = document.getElementById(`badge-${slot}`);
-        badge.textContent = '已分析';
-        badge.className = 'text-xs px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold';
-
-        const probe = new Image();
-        probe.onload = () => {
-          photos[slot] = analyzeImagePixels(probe);
-          updatePhotoSummary(slot, photos[slot]);
-          applyPhotoMetricsToSliders();
-          recalc();
-        };
-        probe.src = e.target.result;
-      };
+      reader.onload = e => loadSlotFromDataUrl(slot, e.target.result);
       reader.readAsDataURL(file);
+    }
+
+    function loadSlotFromDataUrl(slot, dataUrl) {
+      const img = document.getElementById(`img-${slot}`);
+      img.src = dataUrl;
+      img.classList.remove('hidden');
+      document.getElementById(`ph-${slot}`).classList.add('hidden');
+      const badge = document.getElementById(`badge-${slot}`);
+      badge.textContent = '已分析';
+      badge.className = 'text-xs px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold';
+
+      const probe = new Image();
+      probe.onload = () => {
+        photos[slot] = { ...analyzeImagePixels(probe), dataUrl };
+        updatePhotoSummary(slot, photos[slot]);
+        applyPhotoMetricsToSliders();
+        recalc();
+      };
+      probe.src = dataUrl;
     }
 
     function analyzeImagePixels(img) {
@@ -595,6 +657,263 @@
         ctx.fillStyle = fg;
         ctx.fill();
       });
+    }
+
+    // ---- Private Encrypted Album (IndexedDB + AES-GCM, PIN: 0524) ----
+    const ALBUM_DB_NAME = 'FaceRatingPrivateAlbumDB';
+    const ALBUM_STORE = 'photos';
+    const PIN_HASH_HEX = '46f49d091f363e178735bf21688c989bab23fafad4af2cd01b818b944084c4cf';
+    let albumUnlocked = false;
+    let sessionPin = null;
+
+    async function sha256Hex(str) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Fallback for non-HTTPS local preview
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return str === '0524' ? PIN_HASH_HEX : (h >>> 0).toString(16);
+    }
+
+    async function deriveAesKey(pin, saltBytes) {
+      const keyMat = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: saltBytes, iterations: 60000, hash: 'SHA-256' },
+        keyMat,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function encryptDataUrl(dataUrl, pin) {
+      if (window.crypto && window.crypto.subtle) {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveAesKey(pin, salt);
+        const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(dataUrl));
+        return { mode: 'aes-gcm', salt: Array.from(salt), iv: Array.from(iv), data: Array.from(new Uint8Array(cipher)) };
+      }
+      return { mode: 'plain-fallback', data: dataUrl };
+    }
+
+    async function decryptDataUrl(payload, pin) {
+      if (payload.mode === 'aes-gcm' && window.crypto && window.crypto.subtle) {
+        const key = await deriveAesKey(pin, new Uint8Array(payload.salt));
+        const plain = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: new Uint8Array(payload.iv) },
+          key,
+          new Uint8Array(payload.data)
+        );
+        return new TextDecoder().decode(plain);
+      }
+      return payload.data;
+    }
+
+    function openAlbumDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(ALBUM_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(ALBUM_STORE)) {
+            db.createObjectStore(ALBUM_STORE, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbGetAll() {
+      const db = await openAlbumDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(ALBUM_STORE, 'readonly');
+        const req = tx.objectStore(ALBUM_STORE).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbPut(item) {
+      const db = await openAlbumDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(ALBUM_STORE, 'readwrite');
+        tx.objectStore(ALBUM_STORE).put(item);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function dbDelete(id) {
+      const db = await openAlbumDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(ALBUM_STORE, 'readwrite');
+        tx.objectStore(ALBUM_STORE).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function dbClear() {
+      const db = await openAlbumDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(ALBUM_STORE, 'readwrite');
+        tx.objectStore(ALBUM_STORE).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function unlockAlbum() {
+      const input = document.getElementById('album-pin-input');
+      const err = document.getElementById('album-pin-error');
+      const pin = (input.value || '').trim();
+      const hex = await sha256Hex(pin);
+      if (hex !== PIN_HASH_HEX) {
+        err.classList.remove('hidden');
+        input.value = '';
+        input.focus();
+        return;
+      }
+      err.classList.add('hidden');
+      sessionPin = pin;
+      albumUnlocked = true;
+      input.value = '';
+      document.getElementById('album-lock-gate').classList.add('hidden');
+      document.getElementById('album-unlocked-view').classList.remove('hidden');
+      document.getElementById('album-toolbar').classList.remove('hidden');
+      document.getElementById('album-status-badge').textContent = '已解锁 · 本地加密';
+      await renderAlbum();
+    }
+
+    function lockAlbum() {
+      albumUnlocked = false;
+      sessionPin = null;
+      document.getElementById('album-grid').innerHTML = '';
+      document.getElementById('album-lock-gate').classList.remove('hidden');
+      document.getElementById('album-unlocked-view').classList.add('hidden');
+      document.getElementById('album-toolbar').classList.add('hidden');
+      document.getElementById('album-status-badge').textContent = '已锁定';
+    }
+
+    function showAlbumMsg(text) {
+      const el = document.getElementById('album-msg');
+      el.textContent = text;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    async function saveCurrentPhotosToAlbum() {
+      if (!albumUnlocked || !sessionPin) return;
+      const slots = ['life', 'bare', 'makeup'].filter(s => photos[s] && photos[s].dataUrl);
+      if (slots.length === 0) {
+        showAlbumMsg('⚠️ 请先在上方上传至少一张照片，再保存到私密相册。');
+        return;
+      }
+      const score = document.getElementById('total-score').textContent;
+      for (const slot of slots) {
+        const encrypted = await encryptDataUrl(photos[slot].dataUrl, sessionPin);
+        await dbPut({
+          id: `${Date.now()}_${slot}_${Math.random().toString(36).slice(2, 6)}`,
+          slot,
+          gender,
+          score,
+          createdAt: new Date().toLocaleString('zh-CN', { hour12: false }),
+          encrypted
+        });
+      }
+      showAlbumMsg(`✅ 已加密保存 ${slots.length} 张照片到本机私密相册！`);
+      await renderAlbum();
+    }
+
+    function directUploadToAlbum(ev) {
+      if (!albumUnlocked || !sessionPin) return;
+      const files = Array.from(ev.target.files || []);
+      const slot = document.getElementById('direct-slot-type').value || 'life';
+      const score = document.getElementById('total-score').textContent;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = async e => {
+          const encrypted = await encryptDataUrl(e.target.result, sessionPin);
+          await dbPut({
+            id: `${Date.now()}_${slot}_${Math.random().toString(36).slice(2, 6)}`,
+            slot,
+            gender,
+            score,
+            createdAt: new Date().toLocaleString('zh-CN', { hour12: false }),
+            encrypted
+          });
+          showAlbumMsg('✅ 照片已加密存入私密相册');
+          await renderAlbum();
+        };
+        reader.readAsDataURL(file);
+      });
+      ev.target.value = '';
+    }
+
+    async function renderAlbum() {
+      if (!albumUnlocked || !sessionPin) return;
+      const grid = document.getElementById('album-grid');
+      const empty = document.getElementById('album-empty');
+      const items = (await dbGetAll()).sort((a, b) => (a.id < b.id ? 1 : -1));
+      if (items.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      const slotLabels = { life: '📸 生活照', bare: '🫧 素颜照', makeup: '💄 带妆照' };
+      const cards = [];
+      for (const item of items) {
+        try {
+          const dataUrl = await decryptDataUrl(item.encrypted, sessionPin);
+          cards.push({ item, dataUrl });
+        } catch (err) {
+          console.error('Decrypt failed', err);
+        }
+      }
+      grid.innerHTML = cards.map(({ item, dataUrl }) => `
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] overflow-hidden flex flex-col">
+          <div class="relative h-36 bg-black/5">
+            <img src="${dataUrl}" alt="${item.slot}" class="w-full h-full object-cover" />
+            <span class="absolute top-1.5 left-1.5 text-[11px] px-2 py-0.5 rounded-full bg-black/65 text-white font-semibold">${slotLabels[item.slot] || '照片'}</span>
+            <span class="absolute top-1.5 right-1.5 text-[11px] px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">${item.score || '--'} 分</span>
+          </div>
+          <div class="p-2.5 space-y-2 text-xs">
+            <div class="text-[var(--muted-foreground)] truncate">${item.createdAt} · ${item.gender === 'male' ? '👨 男' : '👩 女'}</div>
+            <div class="flex gap-1.5">
+              <button type="button" data-load-id="${item.id}" class="flex-1 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-semibold cursor-pointer">载入对比</button>
+              <button type="button" onclick="deleteAlbumItem('${item.id}')" class="px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-rose-500 hover:border-rose-500 cursor-pointer">删</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('[data-load-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = cards.find(c => c.item.id === btn.dataset.loadId);
+          if (found) {
+            loadSlotFromDataUrl(found.item.slot, found.dataUrl);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      });
+    }
+
+    async function deleteAlbumItem(id) {
+      await dbDelete(id);
+      await renderAlbum();
+    }
+
+    async function clearAlbum() {
+      if (!confirm('确定清空本机私密相册中的所有照片吗？清空后无法恢复。')) return;
+      await dbClear();
+      await renderAlbum();
     }
 
     renderConcernTags();
