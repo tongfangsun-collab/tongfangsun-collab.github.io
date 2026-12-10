@@ -638,7 +638,7 @@
     <div class="tabs-bar">
       <button class="tab-btn active" data-tab="plan">📅 一周 7 天食谱</button>
       <button class="tab-btn" data-tab="prep">🧊 备餐流程与保存法</button>
-      <button class="tab-btn" data-tab="grocery">🛒 一周采购清单 (~¥120)</button>
+      <button class="tab-btn" data-tab="grocery">🛒 美超采购清单 (~$65/周 · Costco + Trader Joe's)</button>
     </div>
 
     <!-- TAB 1: 7-DAY MEAL PLAN -->
@@ -663,7 +663,7 @@
 
         <div class="sop-card">
           <span class="sop-tag">结合 BV1Fg411U775 · lunaVita</span>
-          <h3>🧊 100 元一周健身餐：科学保存与复热</h3>
+          <h3>🧊 高性价比一周备餐：科学保存与复热</h3>
           <ul>
             <li><strong>Day 1 – Day 2（冷藏区 4°C）</strong>：直接放冷藏室，2 天内吃完，绿叶菜（生菜/菠菜/油麦菜）优先安排在前两天。</li>
             <li><strong>Day 3 – Day 7（冷冻区 -18°C）</strong>：彻底放凉后密封进冷冻室！<strong>前一天晚上挪到冷藏室缓慢解冻</strong>，第二天口感几乎和现做一样。</li>
@@ -1010,54 +1010,51 @@
   };
 
   // =========================================================================
-  // 3. GROCERY LIST (Budget ~¥120/week based on BV1Fg411U775)
+  // 3. GROCERY LIST (Costco + Trader Joe's in USD + Separate 中超调料)
   // =========================================================================
   const GROCERY_CATS = [
     {
-      cat: '🥩 优质蛋白质（预算约 ¥65）',
+      cat: '🏬 Costco 大包装囤货区（折合本周用量 ~$34）',
       items: [
-        ['鸡胸肉 / 去皮鸡腿肉', '1.4 kg (~¥24)'],
-        ['巴沙鱼柳 / 龙利鱼', '600 g (~¥16)'],
-        ['鲜虾仁（冷冻大虾仁）', '500 g (~¥18)'],
-        ['瘦牛肉 / 牛霖', '400 g (~¥24)'],
-        ['鸡蛋', '15–20 个 (~¥12)'],
-        ['嫩豆腐 / 北豆腐', '2 盒 (~¥5)']
+        ['Kirkland 鸡胸肉 / 去皮鸡腿肉 (分装袋)', '3 lb 本周用量 (~$9.50)'],
+        ['Kirkland 冷冻生大虾仁 (Tail-Off Raw Shrimp)', '1.2 lb (~$8.50)'],
+        ['巴沙鱼 / 虹鳟鱼 / 罗非鱼柳 (Frozen Fish Fillets)', '1.5 lb (~$7.50)'],
+        ['瘦牛肉片 / 93% Lean Ground Beef / Sirloin', '1 lb (~$6.50)'],
+        ['Pasture-Raised 有机鸡蛋 (24枚装)', '本周吃 16 个 (~$4.50)'],
+        ['Kirkland 糙米藜麦混合装 / 传统燕麦片', '本周用量 (~$2.50)']
       ]
     },
     {
-      cat: '🍚 复合主食碳水（预算约 ¥22）',
+      cat: '🛒 Trader Joe\'s 生鲜蔬果与轻食区（本周 ~$31）',
       items: [
-        ['糙米 + 黑米 + 三色藜麦', '1 kg 装 (~¥12)'],
-        ['即食纯燕麦片', '500 g (~¥8)'],
-        ['紫薯 / 红薯 / 贝贝南瓜', '1.5 kg (~¥10)'],
-        ['全麦吐司 & 甜玉米', '各 1 份 (~¥12)']
+        ['Broccolini / Organic Broccoli Florets (西兰花)', '2 袋 (~$5.98)'],
+        ['French Green Beans / Sugar Snap Peas (四季豆/荷兰豆)', '2 袋 (~$5.38)'],
+        ['Baby Spinach / Romaine Hearts (菠菜/油麦菜生菜)', '2 袋 (~$4.98)'],
+        ['Japanese Sweet Potatoes / Murasaki 紫薯 & 贝贝南瓜', '2.5 lb (~$4.49)'],
+        ['Persian Cucumbers (小黄瓜) & Campari 番茄 & 香菇', '各 1 盒 (~$7.47)'],
+        ['Nonfat Greek Yogurt (无糖希腊酸奶) & 香蕉/蓝莓', '1 桶 + 1 串 (~$5.48)'],
+        ['Organic Tofu (嫩豆腐/老豆腐) & TJ\'s 橄榄油喷雾', '2 盒 (~$3.98)']
       ]
     },
     {
-      cat: '🥦 高纤维蔬菜水果（预算约 ¥25）',
+      cat: '🏮 中国超市调料专区（99 Ranch / H Mart / Weee! · 单独采购）',
+      fullWidth: true,
       items: [
-        ['西兰花 & 四季豆 & 荷兰豆', '各 2 颗/袋 (~¥14)'],
-        ['油麦菜 / 菠菜 / 大白菜', '各 1 把 (~¥8)'],
-        ['番茄 / 胡萝卜 / 口蘑 / 香菇', '各适量 (~¥10)'],
-        ['香蕉 & 苹果 / 圣女果', '1 周份 (~¥12)']
-      ]
-    },
-    {
-      cat: '🧂 低卡调味 & 备餐工具（常备）',
-      items: [
-        ['生抽 / 蚝油 / 香醋 / 料酒', '家里常备'],
-        ['黑胡椒碎 / 孜然粉 / 蒜末 / 小米辣', '家里常备'],
-        ['橄榄油喷雾 / 不粘锅', '控油神器'],
-        ['可微波冷冻分装餐盒（7个）', '按天分装']
+        ['🔥 新奥尔良烤翅腌料 (味好美/极美滋 New Orleans Marinade)', '1–2 袋 (~$2.99) · 鸡胸/鸡腿封神腌料'],
+        ['🥢 海天/李锦记 薄盐生抽 & 减盐蚝油', '各 1 瓶 (~$6.50) · 炒菜锁水必备'],
+        ['🍶 葱姜料酒 & 镇江香醋 (Chinkiang Vinegar)', '各 1 瓶 (~$5.50) · 去腥 + 蒜香醋汁'],
+        ['🌶️ 孜然粉 (Cumin) / 白胡椒粉 / 蒜蓉小米辣酱', '各 1 瓶 (~$6.99) · 牛肉粒 & 口水鸡灵魂'],
+        ['✨ 零卡代糖 (罗汉果糖 Monk Fruit / 赤藓糖醇) & 玉米淀粉', '各 1 袋 (~$5.99) · 照烧汁 & 嫩肉锁水'],
+        ['🍜 荞麦面 / 干海带结 / 黑木耳 / 白玉菇', '按需选购 (~$8.00) · 晚餐低卡汤底']
       ]
     }
   ];
 
   function renderGrocery() {
     document.getElementById('grocery-grid').innerHTML = GROCERY_CATS.map((group, gi) => `
-      <div class="card">
+      <div class="card" ${group.fullWidth ? 'style="grid-column: 1 / -1;"' : ''}>
         <h3 class="card-title">${group.cat}</h3>
-        <div>
+        <div ${group.fullWidth ? 'style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 14px;"' : ''}>
           ${group.items.map(([name, qty], ii) => {
             const k = `${gi}-${ii}`;
             const chk = Boolean(saved.grocery[k]);
