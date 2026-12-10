@@ -823,7 +823,15 @@
     const fatRatio = goal === 'cut' ? 0.29 : 0.27;
     const fatG = Math.round((targetKcal * fatRatio) / 9);
     const carbsG = Math.max(70, Math.round((targetKcal - proteinG * 4 - fatG * 9) / 4));
-    return { w, bmr, tdee, targetKcal, proteinG, carbsG, fatG };
+    const bmi = w / Math.pow(h / 100, 2);
+    const bmiLabel = bmi < 18.5 ? '偏瘦' : bmi < 24 ? '标准' : bmi < 28 ? '微胖' : '超重';
+    const rawBf = 1.20 * bmi + 0.23 * age - 10.8 * (sex === 'male' ? 1 : 0) - 5.4;
+    const bf = Math.max(5, Math.min(55, rawBf));
+    const bfLabel = sex === 'male'
+      ? (bf < 10 ? '极低' : bf <= 15 ? '精瘦' : bf <= 20 ? '标准' : bf <= 25 ? '微高' : '偏高')
+      : (bf < 16 ? '极低' : bf <= 21 ? '紧致' : bf <= 26 ? '标准' : bf <= 31 ? '微高' : '偏高');
+    const lbm = w * (1 - bf / 100);
+    return { w, bmr, tdee, targetKcal, proteinG, carbsG, fatG, bmi, bmiLabel, bf, bfLabel, lbm };
   }
 
   function calcNutrition() {
@@ -834,11 +842,8 @@
     const act = parseFloat(els.activity.value) || 1.5;
     const peopleCount = Math.max(1, Math.min(4, parseInt(els.people.value, 10) || 2));
 
-    const bmi = w / Math.pow(h / 100, 2);
-    const bmiLabel = bmi < 18.5 ? '偏瘦' : bmi < 24 ? '标准' : bmi < 28 ? '微胖' : '超重';
-    els.bmi.textContent = `BMI ${bmi.toFixed(1)} · ${bmiLabel}`;
-
     const p1 = calcPerson(w, h, age, sex, act, currentGoal);
+    els.bmi.textContent = `BMI ${p1.bmi.toFixed(1)} (${p1.bmiLabel}) · 体脂 ~${p1.bf.toFixed(1)}%`;
     els.partnerPanel.classList.toggle('hidden', peopleCount < 2);
 
     let totalKcal = p1.targetKcal;
@@ -855,7 +860,7 @@
       const act2 = parseFloat(els.p2Activity.value) || 1.375;
       const g2 = els.p2Goal.value || 'cut';
       const p2 = calcPerson(w2, h2, a2, 'female', act2, g2);
-      els.p2Badge.textContent = `${p2.targetKcal.toLocaleString()} kcal/天`;
+      els.p2Badge.textContent = `BMI ${p2.bmi.toFixed(1)} · 体脂 ~${p2.bf.toFixed(1)}% · ${p2.targetKcal.toLocaleString()} kcal`;
 
       const extraCopies = peopleCount - 1;
       totalKcal += p2.targetKcal * extraCopies;
@@ -913,6 +918,20 @@
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <span style="font-size:0.8rem;font-weight:700;color:${color};">${title}</span>
             <span style="font-size:0.84rem;font-weight:800;color:var(--text);">${d.targetKcal.toLocaleString()} kcal</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:0.74rem;margin-bottom:6px;">
+            <div style="background:#fff;border-radius:8px;padding:6px 8px;">
+              <span style="color:var(--muted);display:block;">BMI</span>
+              <strong>${d.bmi.toFixed(1)} · ${d.bmiLabel}</strong>
+            </div>
+            <div style="background:#fff;border-radius:8px;padding:6px 8px;">
+              <span style="color:var(--muted);display:block;">估算体脂率</span>
+              <strong>~${d.bf.toFixed(1)}% · ${d.bfLabel}</strong>
+            </div>
+            <div style="background:#fff;border-radius:8px;padding:6px 8px;">
+              <span style="color:var(--muted);display:block;">瘦体重</span>
+              <strong>${d.lbm.toFixed(1)} kg</strong>
+            </div>
           </div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:0.76rem;">
             <div style="background:#fff;border-radius:8px;padding:6px 8px;">
