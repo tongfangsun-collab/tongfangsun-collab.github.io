@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weekly Meal Plan · 72kg / 181cm 专属减脂备餐助手</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --primary-soft: #ecfdf5;
+      --accent: #f59e0b;
+      --blue: #3b82f6;
+      --rose: #f43f5e;
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(17, 24, 39, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.55;
+    }
+
+    /* Top Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #a7f3d0;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .nav-btn:hover { color: var(--text); border-color: #9ca3af; }
+
+    /* Main Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 24px 72px;
+    }
+
+    /* Hero Summary Grid */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 22px;
+      margin-bottom: 24px;
+      align-items: stretch;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 14px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Body Profile Inputs */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #fafafa;
+      outline: none;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+    .goal-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .goal-pill {
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fafafa;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .goal-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    /* Macro Dashboard */
+    .macro-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .kcal-big {
+      font-size: 2.35rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: var(--text);
+    }
+    .kcal-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .stat-chips {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .stat-chip {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+    }
+    .stat-chip strong {
+      display: block;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+
+    .macro-bars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .macro-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .macro-box-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .macro-grams {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .meal-split-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .split-pill {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+    }
+    .split-pill span { color: var(--muted); display: block; }
+    .split-pill strong { font-size: 0.9rem; color: var(--text); }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+    }
+
+    /* Day selector */
+    .days-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+    .day-pill {
+      flex: 1;
+      min-width: 92px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .day-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+    .day-pill .d-name { font-weight: 700; font-size: 0.88rem; }
+    .day-pill .d-kcal { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+
+    /* Meal Cards Grid */
+    .meals-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .meal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s ease;
+    }
+    .meal-card.done {
+      border-color: var(--primary);
+      background: #f0fdf4;
+    }
+    .meal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .meal-slot {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .meal-source {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .meal-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .meal-items {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.88rem;
+      color: #374151;
+    }
+    .meal-items li { margin-bottom: 3px; }
+    .meal-macros {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .meal-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: auto;
+    }
+    .btn-sm {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .btn-sm:hover { background: #f3f4f6; }
+    .btn-sm.checked {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Prep & Storage SOP */
+    .sop-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .sop-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .sop-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      margin-bottom: 10px;
+    }
+    .sop-card h3 { margin: 0 0 10px 0; font-size: 1.04rem; }
+    .sop-card ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.88rem;
+      color: #374151;
+    }
+    .sop-card li { margin-bottom: 7px; }
+
+    /* Grocery Checklist */
+    .grocery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .g-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fafafa;
+      cursor: pointer;
+      font-size: 0.88rem;
+      margin-bottom: 8px;
+    }
+    .g-item.checked {
+      text-decoration: line-through;
+      color: var(--muted);
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    /* Video Reference Strip */
+    .refs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 24px;
+    }
+    .ref-link {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .ref-link:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+    .ref-bv {
+      font-family: monospace;
+      font-size: 0.74rem;
+      color: #ec4899;
+      font-weight: 700;
+    }
+    .ref-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin: 4px 0;
+    }
+    .ref-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 900px) {
+      .hero-grid, .meals-grid, .sop-grid, .grocery-grid, .refs-grid {
+        grid-template-columns: 1fr;
+      }
+      .macro-bars, .meal-split-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>🥗 Smart Meal Plan</span>
+        <span class="brand-badge">72kg · 181cm 定制版</span>
+      </div>
+      <div class="nav-links">
+        <a href="../" class="nav-btn">← 返回作品集</a>
+        <button id="btn-reset-checks" class="nav-btn">↻ 重置今日打卡</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TOP: BODY CALCULATOR & DAILY MACRO STRUCTURE -->
+    <section class="hero-grid">
+      <!-- Left: Personal Body Parameters -->
+      <div class="card">
+        <h2 class="card-title">
+          <span>📏 身体数据与目标</span>
+          <span id="bmi-badge" class="brand-badge">BMI 22.0 · 标准</span>
+        </h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="in-weight">体重 (kg)</label>
+            <input id="in-weight" type="number" min="40" max="150" value="72" />
+          </div>
+          <div class="field">
+            <label for="in-height">身高 (cm)</label>
+            <input id="in-height" type="number" min="140" max="220" value="181" />
+          </div>
+          <div class="field">
+            <label for="in-age">年龄</label>
+            <input id="in-age" type="number" min="16" max="80" value="28" />
+          </div>
+          <div class="field">
+            <label for="in-sex">性别</label>
+            <select id="in-sex">
+              <option value="male" selected>男 (Male)</option>
+              <option value="female">女 (Female)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom: 14px;">
+          <label for="in-activity">每周运动频率</label>
+          <select id="in-activity">
+            <option value="1.2">久坐办公 (几乎不运动 ×1.2)</option>
+            <option value="1.375">轻度活动 (每周 1–2 次 ×1.375)</option>
+            <option value="1.5" selected>规律训练 (每周 3–4 次 ×1.5)</option>
+            <option value="1.65">高强度训练 (每周 5–6 次 ×1.65)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>饮食模式</label>
+          <div class="goal-pills" id="goal-pills">
+            <button type="button" class="goal-pill active" data-goal="cut">🔥 无痛减脂<br><small>-450 kcal</small></button>
+            <button type="button" class="goal-pill" data-goal="maintain">⚖️ 保持塑形<br><small>TDEE 平衡</small></button>
+            <button type="button" class="goal-pill" data-goal="bulk">💪 干净增肌<br><small>+300 kcal</small></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Daily Nutrition Structure Dashboard -->
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="macro-top">
+            <div>
+              <div style="font-size:0.78rem;font-weight:700;color:var(--primary-dark);text-transform:uppercase;letter-spacing:0.04em;">每日推荐总热量</div>
+              <div class="kcal-big"><span id="out-kcal">2,120</span> <span style="font-size:1rem;font-weight:600;color:var(--muted);">kcal / 天</span></div>
+              <div class="kcal-sub" id="out-formula">基础代谢 BMR 1,716 kcal · 维持消耗 TDEE 2,574 kcal</div>
+            </div>
+            <div class="stat-chips">
+              <div class="stat-chip">
+                <span style="color:var(--muted);">饮水目标</span>
+                <strong id="out-water">2.5 L</strong>
+              </div>
+              <div class="stat-chip">
+                <span style="color:var(--muted);">膳食纤维</span>
+                <strong id="out-fiber">30 g+</strong>
+              </div>
+              <div class="stat-chip">
+                <span style="color:var(--muted);">今日已吃</span>
+                <strong id="out-eaten">0 kcal</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="macro-bars">
+            <div class="macro-box">
+              <div class="macro-box-head">
+                <span>🥩 蛋白质 (2.0g/kg)</span>
+                <span id="pct-p" style="color:var(--primary-dark);">27%</span>
+              </div>
+              <div class="macro-grams"><span id="out-p">144</span>g</div>
+              <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--primary);"></div></div>
+            </div>
+            <div class="macro-box">
+              <div class="macro-box-head">
+                <span>🍚 优质碳水</span>
+                <span id="pct-c" style="color:var(--blue);">43%</span>
+              </div>
+              <div class="macro-grams"><span id="out-c">228</span>g</div>
+              <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--blue);"></div></div>
+            </div>
+            <div class="macro-box">
+              <div class="macro-box-head">
+                <span>🥑 健康脂肪</span>
+                <span id="pct-f" style="color:var(--accent);">30%</span>
+              </div>
+              <div class="macro-grams"><span id="out-f">70</span>g</div>
+              <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--accent);"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="meal-split-row" id="meal-split-row"></div>
+      </div>
+    </section>
+
+    <!-- TABS: 7-DAY PLAN | PREP & STORAGE SOP | GROCERY LIST -->
+    <div class="tabs-bar">
+      <button class="tab-btn active" data-tab="plan">📅 一周 7 天食谱</button>
+      <button class="tab-btn" data-tab="prep">🧊 备餐流程与保存法</button>
+      <button class="tab-btn" data-tab="grocery">🛒 一周采购清单 (~¥120)</button>
+    </div>
+
+    <!-- TAB 1: 7-DAY MEAL PLAN -->
+    <section id="tab-plan">
+      <div class="days-row" id="days-row"></div>
+      <div class="meals-grid" id="meals-grid"></div>
+    </section>
+
+    <!-- TAB 2: BATCH PREP & STORAGE SOP -->
+    <section id="tab-prep" class="hidden">
+      <div class="sop-grid">
+        <div class="sop-card">
+          <span class="sop-tag">结合 BV1hs421379U · 帅soserious</span>
+          <h3>⏱️ 周末 90 分钟无痛备餐流水线</h3>
+          <ul>
+            <li><strong>0–15 min（主食先下锅）</strong>：糙米 + 黑米 + 藜麦（或燕麦米）淘洗进电饭煲；红薯/玉米进蒸锅。</li>
+            <li><strong>15–45 min（蛋白质并行）</strong>：鸡胸肉切块/蝴蝶刀切薄，分 3 种腌料（黑椒蒜香、照烧低糖、奥尔良孜然）；牛肉逆纹切条；巴沙鱼/虾仁解冻擦干。</li>
+            <li><strong>45–75 min（少油快熟）</strong>：烤箱/空气炸锅 190°C 烤 15 分钟批量出肉；同时用不粘锅少油喷雾炒香菇滑蛋、番茄巴沙鱼等家常菜。</li>
+            <li><strong>75–90 min（焯水+分装）</strong>：西兰花、四季豆、胡萝卜加几滴油盐水焯 90 秒保持翠绿，按 <strong>1 拳主食 : 1 掌肉 : 2 拳蔬菜</strong> 装盒放凉。</li>
+          </ul>
+        </div>
+
+        <div class="sop-card">
+          <span class="sop-tag">结合 BV1Fg411U775 · lunaVita</span>
+          <h3>🧊 100 元一周健身餐：科学保存与复热</h3>
+          <ul>
+            <li><strong>Day 1 – Day 2（冷藏区 4°C）</strong>：直接放冷藏室，2 天内吃完，绿叶菜（生菜/菠菜/油麦菜）优先安排在前两天。</li>
+            <li><strong>Day 3 – Day 7（冷冻区 -18°C）</strong>：彻底放凉后密封进冷冻室！<strong>前一天晚上挪到冷藏室缓慢解冻</strong>，第二天口感几乎和现做一样。</li>
+            <li><strong>防串味 &amp; 卫生铁律</strong>：分装一定要用<strong>干净公筷</strong>，不要用沾过口水的筷子夹菜进便当盒。</li>
+            <li><strong>微波炉不干柴秘诀</strong>：复热前在米饭和鸡胸肉上<strong>洒 1 小勺清水</strong>或盖一张湿厨房纸，中高火转 2.5–3 分钟即可爆汁。</li>
+          </ul>
+        </div>
+
+        <div class="sop-card">
+          <span class="sop-tag">结合 BV1dX4y1w7cA · 二美食记</span>
+          <h3>🍳 中式家常刷脂不痛苦调味公式</h3>
+          <ul>
+            <li><strong>万能少油煎肉法</strong>：鸡胸肉加 1 勺生抽 + 半勺蚝油 + 黑胡椒 + 1 勺淀粉 + 少许清水抓匀锁水，不粘锅喷薄油中火煎，嫩到像鸡腿。</li>
+            <li><strong>灵魂低卡酱汁</strong>：
+              <br>• 蒜香醋汁：蒜末 + 小米辣 + 2 勺生抽 + 2 勺香醋 + 代糖
+              <br>• 番茄浓汁：去皮番茄丁小火熬出沙 + 少许盐和黑胡椒
+              <br>• 照烧汁：生抽 2 : 味淋/料酒 1 : 零卡糖 0.5
+            </li>
+            <li><strong>加餐防暴食</strong>：下午 4 点如果饿，喝无糖黑咖啡/茶 + 15g 原味坚果或 1 根小黄瓜，晚餐就不会暴饮暴食。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: GROCERY LIST -->
+    <section id="tab-grocery" class="hidden">
+      <div class="grocery-grid" id="grocery-grid"></div>
+    </section>
+
+    <!-- BILIBILI VIDEO REFERENCES -->
+    <section class="refs-grid" aria-label="Bilibili Reference Videos">
+      <a href="https://www.bilibili.com/video/BV1dX4y1w7cA/" target="_blank" rel="noopener noreferrer" class="ref-link">
+        <div class="ref-bv">BV1dX4y1w7cA · 二美食记</div>
+        <div class="ref-title">一周高效减脂午餐，家常菜这么做刷脂杠杠哒</div>
+        <div class="ref-note">中式家常少油烹饪、西兰花豆腐烘蛋、番茄巴沙鱼等高饱腹下饭菜灵感。</div>
+      </a>
+      <a href="https://www.bilibili.com/video/BV1Fg411U775/" target="_blank" rel="noopener noreferrer" class="ref-link">
+        <div class="ref-bv">BV1Fg411U775 · lunaVita</div>
+        <div class="ref-title">100元吃一周健身餐（含保存方法）</div>
+        <div class="ref-note">高性价比食材采购、前两天冷藏 + 后五天冷冻分装与微波复热方法。</div>
+      </a>
+      <a href="https://www.bilibili.com/video/BV1hs421379U/" target="_blank" rel="noopener noreferrer" class="ref-link">
+        <div class="ref-bv">BV1hs421379U · 帅soserious</div>
+        <div class="ref-title">无痛减脂！如何快速准备一周健康餐</div>
+        <div class="ref-note">多线并行高效备餐流程、优质蛋白/复合碳水/蔬菜配比与无痛调味思路。</div>
+      </a>
+    </section>
+  </main>
+
+<script>
+(() => {
+  // =========================================================================
+  // 1. NUTRITION CALCULATOR (Mifflin-St Jeor + 72kg/181cm defaults)
+  // =========================================================================
+  let currentGoal = 'cut'; // cut | maintain | bulk
+  let activeDay = 0;
+  let activeTab = 'plan';
+
+  const els = {
+    weight: document.getElementById('in-weight'),
+    height: document.getElementById('in-height'),
+    age: document.getElementById('in-age'),
+    sex: document.getElementById('in-sex'),
+    activity: document.getElementById('in-activity'),
+    kcal: document.getElementById('out-kcal'),
+    formula: document.getElementById('out-formula'),
+    bmi: document.getElementById('bmi-badge'),
+    water: document.getElementById('out-water'),
+    fiber: document.getElementById('out-fiber'),
+    eaten: document.getElementById('out-eaten'),
+    p: document.getElementById('out-p'),
+    c: document.getElementById('out-c'),
+    f: document.getElementById('out-f'),
+    pctP: document.getElementById('pct-p'),
+    pctC: document.getElementById('pct-c'),
+    pctF: document.getElementById('pct-f'),
+    splitRow: document.getElementById('meal-split-row')
+  };
+
+  function calcNutrition() {
+    const w = Math.max(40, Math.min(180, parseFloat(els.weight.value) || 72));
+    const h = Math.max(140, Math.min(220, parseFloat(els.height.value) || 181));
+    const age = Math.max(16, Math.min(80, parseFloat(els.age.value) || 28));
+    const sex = els.sex.value;
+    const act = parseFloat(els.activity.value) || 1.5;
+
+    const bmi = w / Math.pow(h / 100, 2);
+    const bmiLabel = bmi < 18.5 ? '偏瘦' : bmi < 24 ? '标准' : bmi < 28 ? '微胖' : '超重';
+    els.bmi.textContent = `BMI ${bmi.toFixed(1)} · ${bmiLabel}`;
+
+    const bmr = 10 * w + 6.25 * h - 5 * age + (sex === 'male' ? 5 : -161);
+    const tdee = bmr * act;
+    const delta = currentGoal === 'cut' ? -450 : currentGoal === 'bulk' ? 300 : 0;
+    const targetKcal = Math.max(1400, Math.round((tdee + delta) / 10) * 10);
+
+    // Protein: 2.0g/kg for cut, 1.9g/kg maintain, 2.1g/kg bulk
+    const pMult = currentGoal === 'cut' ? 2.0 : currentGoal === 'bulk' ? 2.1 : 1.9;
+    const proteinG = Math.round(w * pMult);
+    const fatRatio = currentGoal === 'cut' ? 0.29 : 0.27;
+    const fatG = Math.round((targetKcal * fatRatio) / 9);
+    const carbsG = Math.max(80, Math.round((targetKcal - proteinG * 4 - fatG * 9) / 4));
+
+    const totalMacroKcal = proteinG * 4 + carbsG * 4 + fatG * 9;
+    const pctP = Math.round((proteinG * 4 / totalMacroKcal) * 100);
+    const pctC = Math.round((carbsG * 4 / totalMacroKcal) * 100);
+    const pctF = 100 - pctP - pctC;
+
+    els.kcal.textContent = targetKcal.toLocaleString();
+    els.formula.textContent = `基础代谢 BMR ${Math.round(bmr).toLocaleString()} kcal · 维持消耗 TDEE ${Math.round(tdee).toLocaleString()} kcal`;
+    els.water.textContent = `${(w * 0.035).toFixed(1)} L`;
+    els.fiber.textContent = `${Math.round(targetKcal / 1000 * 14)} g+`;
+
+    els.p.textContent = proteinG;
+    els.c.textContent = carbsG;
+    els.f.textContent = fatG;
+    els.pctP.textContent = `${pctP}%`;
+    els.pctC.textContent = `${pctC}%`;
+    els.pctF.textContent = `${pctF}%`;
+
+    const splits = [
+      ['🌅 早餐 (25%)', 0.25],
+      ['🍱 午餐 (35%)', 0.35],
+      ['🍎 加餐 (10%)', 0.10],
+      ['🌙 晚餐 (30%)', 0.30]
+    ];
+    els.splitRow.innerHTML = splits.map(([label, r]) => `
+      <div class="split-pill">
+        <span>${label}</span>
+        <strong>${Math.round(targetKcal * r)} kcal</strong>
+        <span style="font-size:0.72rem;">P ${Math.round(proteinG*r)}g · C ${Math.round(carbsG*r)}g</span>
+      </div>
+    `).join('');
+
+    return { targetKcal, proteinG, carbsG, fatG };
+  }
+
+  // =========================================================================
+  // 2. CURATED 7-DAY MEAL DATABASE (Synthesized from the 3 Bilibili Videos)
+  // =========================================================================
+  const BREAKFAST_POOL = [
+    {
+      title: '隔夜燕麦奇亚籽酸奶杯 + 水煮蛋',
+      source: '帅soserious 快手早餐',
+      items: ['即食燕麦 50g + 无糖纯牛奶 250ml', '无糖希腊酸奶 100g + 蓝莓/香蕉半根', '水煮全蛋 2 个（高蛋白起手）'],
+      p: 30, c: 54, f: 16
+    },
+    {
+      title: '全麦鸡胸肉滑蛋三明治 + 黑咖啡',
+      source: 'lunaVita 100元备餐',
+      items: ['全麦吐司 2 片 + 煎蛋 2 个', '预制黑椒鸡胸肉片 80g + 生菜番茄', '无糖美式咖啡 300ml（消水肿）'],
+      p: 36, c: 46, f: 15
+    },
+    {
+      title: '蒸紫薯玉米 + 豆浆水煮蛋组合',
+      source: '二美食记 中式减脂',
+      items: ['紫薯 150g + 甜玉米半根', '无糖豆浆 300ml + 茶叶蛋/水煮蛋 2 个', '凉拌小黄瓜 1 根'],
+      p: 24, c: 58, f: 13
+    }
+  ];
+
+  const LUNCH_POOL = [
+    {
+      title: '西兰花豆腐烘蛋 + 杂粮饭（冷/热皆可）',
+      source: 'BV1dX4y1w7cA · 二美食记',
+      items: ['嫩豆腐 180g + 鸡蛋 2 个 + 鸡胸肉碎 100g 烘烤', '西兰花 180g + 胡萝卜丁少油翻炒', '杂粮糙米饭（熟重 180g）'],
+      p: 48, c: 68, f: 22
+    },
+    {
+      title: '照烧鸡腿/鸡胸双拼 + 蒜蓉油麦菜',
+      source: 'BV1hs421379U · 帅soserious',
+      items: ['去皮鸡腿肉/鸡胸肉 180g（低糖照烧汁腌煎）', '蒜蓉少油油麦菜/生菜 220g', '白米+藜麦混合饭（熟重 180g）'],
+      p: 46, c: 70, f: 18
+    },
+    {
+      title: '黑椒香煎鸡胸肉 + 四季豆炒香菇',
+      source: 'BV1Fg411U775 · lunaVita',
+      items: ['黑椒淀粉锁水鸡胸肉 180g', '四季豆 + 鲜香菇 220g（可冷冻复热）', '蒸南瓜/红薯 220g'],
+      p: 47, c: 65, f: 16
+    },
+    {
+      title: '番茄浓汁龙利鱼 / 巴沙鱼滑',
+      source: 'BV1dX4y1w7cA · 二美食记',
+      items: ['巴沙鱼柳 200g（料酒白胡椒去腥，番茄熬汁炖）', '娃娃菜 + 金针菇 220g 吸满汤汁', '糙米黑米饭（熟重 180g）'],
+      p: 42, c: 68, f: 14
+    },
+    {
+      title: '孜然彩椒牛肉粒 + 玉米笋西兰花',
+      source: 'BV1hs421379U · 帅soserious',
+      items: ['瘦牛霖/牛里脊 160g（孜然+生抽+黑胡椒快炒）', '红黄彩椒 + 西兰花 200g', '杂粮饭（熟重 180g）'],
+      p: 44, c: 66, f: 20
+    },
+    {
+      title: '口水鸡胸肉丝 + 凉拌木耳黄瓜',
+      source: 'BV1dX4y1w7cA · 二美食记',
+      items: ['水煮手撕鸡胸肉 180g（蒜蓉小米辣香醋汁）', '焯水木耳 + 拍黄瓜 220g', '蒸玉米 1 根 + 小半碗杂粮饭'],
+      p: 46, c: 64, f: 17
+    },
+    {
+      title: '芦笋炒虾仁 + 嫩煎蛋花汤饭',
+      source: 'BV1hs421379U · 帅soserious',
+      items: ['大虾仁 180g + 芦笋/荷兰豆 200g', '少油快炒（只加海盐黑胡椒）', '藜麦糙米饭（熟重 180g）'],
+      p: 43, c: 66, f: 15
+    }
+  ];
+
+  const SNACK_POOL = [
+    {
+      title: '训练前/下午茶：香蕉 + 乳清蛋白 / 牛奶',
+      source: '高蛋白防掉肌加餐',
+      items: ['香蕉 1 根（补充快速糖原）', '脱脂牛奶 250ml 或 蛋白粉 1 勺（或无糖酸奶 150g）'],
+      p: 20, c: 32, f: 4
+    },
+    {
+      title: '原味巴旦木 + 圣女果/苹果',
+      source: '健康脂肪 + 抗饥饿',
+      items: ['原味杏仁/核桃 15g', '圣女果 150g 或 脆苹果 1 个'],
+      p: 6, c: 22, f: 10
+    }
+  ];
+
+  const DINNER_POOL = [
+    {
+      title: '清炒虾仁荷兰豆 + 蒸紫薯（轻碳水晚餐）',
+      source: 'BV1hs421379U · 帅soserious',
+      items: ['鲜虾仁 160g + 荷兰豆/西芹 220g', '蒸紫薯 130g（晚餐碳水适度减半）', '紫菜蛋花汤 1 碗（增强饱腹）'],
+      p: 38, c: 42, f: 14
+    },
+    {
+      title: '菌菇滑蛋牛肉片 + 蒜蓉菠菜',
+      source: 'BV1dX4y1w7cA · 二美食记',
+      items: ['瘦牛肉片 140g + 鸡蛋 2 个 + 白玉菇滑炒', '蒜蓉焯水菠菜 220g', '蒸贝贝南瓜 150g'],
+      p: 42, c: 38, f: 18
+    },
+    {
+      title: '香煎巴沙鱼排 + 烤时蔬拼盘',
+      source: 'BV1Fg411U775 · lunaVita',
+      items: ['巴沙鱼/鳕鱼 180g（柠檬汁黑胡椒空气炸锅）', '口蘑 + 小番茄 + 西兰花 240g 烤制', '甜玉米半根'],
+      p: 36, c: 40, f: 15
+    },
+    {
+      title: '白菜豆腐鸡肉丸子汤（暖胃低卡）',
+      source: 'BV1dX4y1w7cA · 二美食记',
+      items: ['自制鸡胸肉丸 160g + 北豆腐 120g', '大白菜 + 海带结 250g 炖煮', '荞麦面（干重 45g）或山药 150g'],
+      p: 40, c: 44, f: 13
+    }
+  ];
+
+  const DAYS = ['周一 Mon', '周二 Tue', '周三 Wed', '周四 Thu', '周五 Fri', '周六 Sat', '周日 Sun'];
+
+  // Saved state in localStorage
+  const STORAGE_KEY = 'tongfang_meal_plan_v1';
+  let saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  if (!saved.swaps) saved.swaps = {};     // { "day-slot": poolIdx }
+  if (!saved.eaten) saved.eaten = {};     // { "day-slot": true }
+  if (!saved.grocery) saved.grocery = {}; // { "itemKey": true }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  }
+
+  function getMealFor(dayIdx, slotKey, pool, defaultIdx) {
+    const key = `${dayIdx}-${slotKey}`;
+    const idx = (saved.swaps[key] !== undefined ? saved.swaps[key] : defaultIdx) % pool.length;
+    return { ...pool[idx], idx, key };
+  }
+
+  function getDayMeals(dayIdx, nutrition) {
+    // Scale portion note gently if goal is bulk vs cut
+    const mult = nutrition.targetKcal / 2120;
+    const raw = [
+      { slot: '早餐 Breakfast', slotKey: 'bf', ...getMealFor(dayIdx, 'bf', BREAKFAST_POOL, dayIdx) },
+      { slot: '午餐 Lunch (主备餐)', slotKey: 'ln', ...getMealFor(dayIdx, 'ln', LUNCH_POOL, dayIdx) },
+      { slot: '加餐 Snack', slotKey: 'sn', ...getMealFor(dayIdx, 'sn', SNACK_POOL, dayIdx) },
+      { slot: '晚餐 Dinner', slotKey: 'dn', ...getMealFor(dayIdx, 'dn', DINNER_POOL, dayIdx) }
+    ];
+    return raw.map(m => {
+      const p = Math.round(m.p * mult);
+      const c = Math.round(m.c * mult);
+      const f = Math.round(m.f * mult);
+      const kcal = p * 4 + c * 4 + f * 9;
+      return { ...m, p, c, f, kcal };
+    });
+  }
+
+  function renderPlan() {
+    const nutrition = calcNutrition();
+
+    // Render 7 day pills
+    document.getElementById('days-row').innerHTML = DAYS.map((name, i) => {
+      const meals = getDayMeals(i, nutrition);
+      const dayKcal = meals.reduce((s, m) => s + m.kcal, 0);
+      const storageTag = i < 2 ? '🧊冷藏' : '❄️冷冻';
+      return `
+        <button class="day-pill ${i === activeDay ? 'active' : ''}" onclick="selectDay(${i})">
+          <div class="d-name">${name}</div>
+          <div class="d-kcal">${dayKcal} kcal · ${storageTag}</div>
+        </button>`;
+    }).join('');
+
+    // Render meals for activeDay
+    const meals = getDayMeals(activeDay, nutrition);
+    let eatenKcal = 0;
+    document.getElementById('meals-grid').innerHTML = meals.map(m => {
+      const isDone = Boolean(saved.eaten[m.key]);
+      if (isDone) eatenKcal += m.kcal;
+      return `
+        <article class="meal-card ${isDone ? 'done' : ''}">
+          <div class="meal-head">
+            <span class="meal-slot">${m.slot}</span>
+            <span class="meal-source">${m.source}</span>
+          </div>
+          <h3 class="meal-title">${m.title}</h3>
+          <ul class="meal-items">
+            ${m.items.map(it => `<li>${it}</li>`).join('')}
+          </ul>
+          <div class="meal-macros">
+            <span>🔥 ${m.kcal} kcal</span>
+            <span>🥩 P ${m.p}g</span>
+            <span>🍚 C ${m.c}g</span>
+            <span>🥑 F ${m.f}g</span>
+          </div>
+          <div class="meal-actions">
+            <button class="btn-sm" onclick="swapMeal('${m.slotKey}', ${m.idx})">🔄 换一换</button>
+            <button class="btn-sm ${isDone ? 'checked' : ''}" onclick="toggleEaten('${m.key}')">
+              ${isDone ? '✅ 已打卡' : '○ 标记已吃'}
+            </button>
+          </div>
+        </article>`;
+    }).join('');
+
+    els.eaten.textContent = `${eatenKcal} kcal`;
+  }
+
+  window.selectDay = i => { activeDay = i; renderPlan(); };
+  window.swapMeal = (slotKey, curIdx) => {
+    saved.swaps[`${activeDay}-${slotKey}`] = curIdx + 1;
+    saveState();
+    renderPlan();
+  };
+  window.toggleEaten = key => {
+    saved.eaten[key] = !saved.eaten[key];
+    saveState();
+    renderPlan();
+  };
+
+  // =========================================================================
+  // 3. GROCERY LIST (Budget ~¥120/week based on BV1Fg411U775)
+  // =========================================================================
+  const GROCERY_CATS = [
+    {
+      cat: '🥩 优质蛋白质（预算约 ¥65）',
+      items: [
+        ['鸡胸肉 / 去皮鸡腿肉', '1.4 kg (~¥24)'],
+        ['巴沙鱼柳 / 龙利鱼', '600 g (~¥16)'],
+        ['鲜虾仁（冷冻大虾仁）', '500 g (~¥18)'],
+        ['瘦牛肉 / 牛霖', '400 g (~¥24)'],
+        ['鸡蛋', '15–20 个 (~¥12)'],
+        ['嫩豆腐 / 北豆腐', '2 盒 (~¥5)']
+      ]
+    },
+    {
+      cat: '🍚 复合主食碳水（预算约 ¥22）',
+      items: [
+        ['糙米 + 黑米 + 三色藜麦', '1 kg 装 (~¥12)'],
+        ['即食纯燕麦片', '500 g (~¥8)'],
+        ['紫薯 / 红薯 / 贝贝南瓜', '1.5 kg (~¥10)'],
+        ['全麦吐司 & 甜玉米', '各 1 份 (~¥12)']
+      ]
+    },
+    {
+      cat: '🥦 高纤维蔬菜水果（预算约 ¥25）',
+      items: [
+        ['西兰花 & 四季豆 & 荷兰豆', '各 2 颗/袋 (~¥14)'],
+        ['油麦菜 / 菠菜 / 大白菜', '各 1 把 (~¥8)'],
+        ['番茄 / 胡萝卜 / 口蘑 / 香菇', '各适量 (~¥10)'],
+        ['香蕉 & 苹果 / 圣女果', '1 周份 (~¥12)']
+      ]
+    },
+    {
+      cat: '🧂 低卡调味 & 备餐工具（常备）',
+      items: [
+        ['生抽 / 蚝油 / 香醋 / 料酒', '家里常备'],
+        ['黑胡椒碎 / 孜然粉 / 蒜末 / 小米辣', '家里常备'],
+        ['橄榄油喷雾 / 不粘锅', '控油神器'],
+        ['可微波冷冻分装餐盒（7个）', '按天分装']
+      ]
+    }
+  ];
+
+  function renderGrocery() {
+    document.getElementById('grocery-grid').innerHTML = GROCERY_CATS.map((group, gi) => `
+      <div class="card">
+        <h3 class="card-title">${group.cat}</h3>
+        <div>
+          ${group.items.map(([name, qty], ii) => {
+            const k = `${gi}-${ii}`;
+            const chk = Boolean(saved.grocery[k]);
+            return `
+              <label class="g-item ${chk ? 'checked' : ''}" onclick="toggleGrocery('${k}')">
+                <span>${chk ? '☑' : '☐'} ${name}</span>
+                <span style="font-size:0.78rem;font-weight:600;color:var(--muted);">${qty}</span>
+              </label>`;
+          }).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  window.toggleGrocery = k => {
+    saved.grocery[k] = !saved.grocery[k];
+    saveState();
+    renderGrocery();
+  };
+
+  // =========================================================================
+  // 4. EVENT LISTENERS
+  // =========================================================================
+  [els.weight, els.height, els.age, els.sex, els.activity].forEach(el => {
+    el.addEventListener('input', renderPlan);
+    el.addEventListener('change', renderPlan);
+  });
+
+  document.querySelectorAll('[data-goal]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-goal]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentGoal = btn.dataset.goal;
+      renderPlan();
+    });
+  });
+
+  document.querySelectorAll('[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-tab]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeTab = btn.dataset.tab;
+      ['plan', 'prep', 'grocery'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== activeTab);
+      });
+    });
+  });
+
+  document.getElementById('btn-reset-checks').addEventListener('click', () => {
+    saved.eaten = {};
+    saveState();
+    renderPlan();
+  });
+
+  renderPlan();
+  renderGrocery();
+})();
+</script>
+</body>
+</html>
