@@ -690,11 +690,12 @@
       </div>
     </section>
 
-    <!-- TABS: 7-DAY PLAN | PREP & STORAGE SOP | GROCERY LIST -->
+    <!-- TABS: 7-DAY PLAN | PREP & STORAGE SOP | GROCERY LIST | FITNESS ASSISTANT -->
     <div class="tabs-bar">
       <button class="tab-btn active" data-tab="plan">📅 一周 7 天食谱</button>
       <button class="tab-btn" data-tab="prep">🧊 备餐流程与保存法</button>
       <button id="tab-btn-grocery" class="tab-btn" data-tab="grocery">🛒 美超采购清单 (~$112/周 · 2人合计)</button>
+      <button id="tab-btn-fitness" class="tab-btn" data-tab="fitness">🏋️ 健身辅助 · 体态与脸部对称</button>
     </div>
 
     <!-- TAB 1: 7-DAY MEAL PLAN -->
@@ -754,8 +755,44 @@
       <div class="grocery-grid" id="grocery-grid"></div>
     </section>
 
-    <!-- BILIBILI VIDEO REFERENCES -->
-    <section class="refs-grid" aria-label="Bilibili Reference Videos">
+    <!-- TAB 4: FITNESS & FACIAL SYMMETRY ASSISTANT -->
+    <section id="tab-fitness" class="hidden">
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+          <div>
+            <h3 class="card-title" style="margin-bottom:4px;">🏋️ 健身辅助 · 脸部不对称与体态矫正日常</h3>
+            <p style="font-size:0.8rem;color:var(--muted);margin:0;">结合减脂餐作息（早/午/练后/睡前），每天 10 分钟改善高低肩、头前引、咬肌偏大与视觉大小脸。</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="fit-progress-badge" style="font-size:0.8rem;font-weight:700;color:var(--primary-dark);background:var(--primary-soft);padding:5px 12px;border-radius:999px;">今日已完成 0 / 6</span>
+            <a href="https://share.gemini.google/cTlYIpQo99mq" target="_blank" rel="noopener noreferrer" class="btn-sm" style="text-decoration:none;">📖 查看原版 Gemini 指南 ↗</a>
+          </div>
+        </div>
+        <!-- Mini Workout Timer -->
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--border);">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:0.82rem;font-weight:700;">⏱️ 拉伸/按摩倒计时：</span>
+            <strong id="fit-timer-display" style="font-size:1.25rem;font-variant-numeric:tabular-nums;color:var(--primary-dark);">00:45</strong>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn-sm" onclick="setFitTimer(30)">30s</button>
+            <button type="button" class="btn-sm" onclick="setFitTimer(45)">45s</button>
+            <button type="button" class="btn-sm" onclick="setFitTimer(60)">60s</button>
+            <button type="button" id="btn-fit-start" class="btn-sm checked" onclick="toggleFitTimer()">▶ 开始</button>
+            <button type="button" class="btn-sm" onclick="resetFitChecks()">↺ 重置今日打卡</button>
+          </div>
+        </div>
+      </div>
+      <div id="fitness-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;"></div>
+    </section>
+
+    <!-- BILIBILI VIDEO & GEMINI REFERENCES -->
+    <section class="refs-grid" aria-label="Bilibili & Gemini References">
+      <a href="https://share.gemini.google/cTlYIpQo99mq" target="_blank" rel="noopener noreferrer" class="ref-link">
+        <div class="ref-bv">Gemini 指南 · 健身辅助</div>
+        <div class="ref-title">脸部不对称调整指南</div>
+        <div class="ref-note">已拆解为体态矫正、咬肌放松、双侧咀嚼与睡姿习惯打卡，并同步融入每日四餐时间轴。</div>
+      </a>
       <a href="https://www.bilibili.com/video/BV1dX4y1w7cA/" target="_blank" rel="noopener noreferrer" class="ref-link">
         <div class="ref-bv">BV1dX4y1w7cA · 二美食记</div>
         <div class="ref-title">一周高效减脂午餐，家常菜这么做刷脂杠杠哒</div>
@@ -1174,10 +1211,18 @@
 
     // Render meals for activeDay
     const meals = getDayMeals(activeDay, nutrition);
+    const mealFitMap = [
+      { id: 'chin', label: '🌅 餐前/晨起辅助：靠墙收下巴 + 颈肩拉伸（消水肿正体态）' },
+      { id: 'chew', label: '🍱 进餐辅助：刻意用偏弱侧多咀嚼 30%，双侧均衡咀嚼' },
+      { id: 'masseter', label: '🏋️ 练后/午后辅助：咬肌筋膜放松 + 舌顶上腭下颌线训练' },
+      { id: 'smile', label: '🌙 餐后/睡前辅助：弱侧微笑控制 + 仰卧/交替侧睡防压脸' }
+    ];
     let eatenKcal = 0;
-    document.getElementById('meals-grid').innerHTML = meals.map(m => {
+    document.getElementById('meals-grid').innerHTML = meals.map((m, mi) => {
       const isDone = Boolean(saved.eaten[m.eatenKey]);
       if (isDone) eatenKcal += m.kcal;
+      const hint = mealFitMap[mi] || mealFitMap[0];
+      const fitDone = Boolean((saved.fitness || {})[hint.id]);
       return `
         <article class="meal-card ${isDone ? 'done' : ''}">
           <div class="meal-head">
@@ -1193,6 +1238,10 @@
             <span>🥩 P ${m.p}g</span>
             <span>🍚 C ${m.c}g</span>
             <span>🥑 F ${m.f}g</span>
+          </div>
+          <div onclick="toggleFitness('${hint.id}')" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;font-size:0.74rem;cursor:pointer;border:1px dashed ${fitDone ? 'var(--primary)' : 'var(--border)'};background:${fitDone ? 'var(--primary-soft)' : 'var(--bg)'};color:${fitDone ? 'var(--primary-dark)' : 'var(--muted)'};">
+            <span>${fitDone ? '☑' : '☐'} ${hint.label}</span>
+            <span style="font-weight:700;white-space:nowrap;">${fitDone ? '已练' : '打卡'}</span>
           </div>
           <div class="meal-actions">
             <button class="btn-sm" onclick="swapMeal('${m.swapKey}', ${m.idx})">${m.isBatchSlot ? '🔄 换本轮菜谱' : '🔄 换一换'}</button>
@@ -1321,6 +1370,142 @@
   };
 
   // =========================================================================
+  // 3.5 FITNESS & FACIAL SYMMETRY ASSISTANT
+  // =========================================================================
+  if (!saved.fitness) saved.fitness = {};
+  const FITNESS_ROUTINES = [
+    {
+      id: 'chin',
+      slot: '🌅 晨起 / 早餐前',
+      cat: '体态矫正',
+      title: '靠墙收下巴 (Chin Tuck)',
+      sets: '3 组 × 15 次 · 每次保持 3 秒',
+      desc: '后脑勺、肩胛骨、臀部贴墙，水平向后收下巴（挤出双下巴感），纠正头前引与圆肩导致的面部下垂和视觉歪斜。'
+    },
+    {
+      id: 'neck',
+      slot: '🌅 晨起 / 练后',
+      cat: '颈肩放松',
+      title: '胸锁乳突肌 & 上斜方肌拉伸',
+      sets: '左右各 45 秒 × 2 组',
+      desc: '单手压住锁骨，头向对侧微仰拉伸颈前侧；紧绷侧（通常偏高肩一侧）多拉 15 秒，改善高低肩与偏头。'
+    },
+    {
+      id: 'chew',
+      slot: '🍱 午餐 / 进餐中',
+      cat: '咬肌平衡',
+      title: '双侧均衡咀嚼法（弱侧优先）',
+      sets: '每口咀嚼 20 下 · 弱侧多占 30%',
+      desc: '进食鸡胸肉、牛肉等有嚼劲的减脂餐时，刻意先用脸偏小/咬肌偏弱一侧咀嚼，告别单侧偏咀嚼。'
+    },
+    {
+      id: 'masseter',
+      slot: '🏋️ 练后 / 下午加餐',
+      cat: '咬肌放松',
+      title: '咬肌筋膜放松 + 舌顶上腭',
+      sets: '偏大侧按揉 60s / 弱侧 20s + 保持 2 分钟',
+      desc: '指关节沿颧骨下缘至下颌角打圈按揉酸胀咬肌；随后全舌轻贴上腭（Mewing）并用鼻呼吸，收紧下颌线。'
+    },
+    {
+      id: 'smile',
+      slot: '🌙 晚餐后 / 睡前',
+      cat: '肌力对称',
+      title: '弱侧微笑 & 鼓腮控制训练',
+      sets: '弱侧 15 次 × 2 组',
+      desc: '照镜子只提拉口角偏低一侧的苹果肌并保持 3 秒，再左右交替鼓腮移动空气，激活弱侧表情肌。'
+    },
+    {
+      id: 'sleep',
+      slot: '🌙 睡前防反弹',
+      cat: '日常习惯',
+      title: '睡姿 & 托腮/二郎腿自检',
+      sets: '全天保持 · 睡前确认',
+      desc: '尽量仰卧睡或左右交替侧睡（切忌长期压迫同一侧脸颊），全天戒掉单手托腮与跷二郎腿（骨盆歪斜会传导至颈部与脸型）。'
+    }
+  ];
+
+  let fitTimerSec = 45;
+  let fitTimerInterval = null;
+  function updateFitTimerDisplay() {
+    const m = String(Math.floor(fitTimerSec / 60)).padStart(2, '0');
+    const s = String(fitTimerSec % 60).padStart(2, '0');
+    const el = document.getElementById('fit-timer-display');
+    if (el) el.textContent = `${m}:${s}`;
+  }
+  window.setFitTimer = sec => {
+    clearInterval(fitTimerInterval);
+    fitTimerInterval = null;
+    fitTimerSec = sec;
+    updateFitTimerDisplay();
+    const btn = document.getElementById('btn-fit-start');
+    if (btn) btn.textContent = '▶ 开始';
+  };
+  window.toggleFitTimer = () => {
+    const btn = document.getElementById('btn-fit-start');
+    if (fitTimerInterval) {
+      clearInterval(fitTimerInterval);
+      fitTimerInterval = null;
+      if (btn) btn.textContent = '▶ 继续';
+      return;
+    }
+    if (fitTimerSec <= 0) fitTimerSec = 45;
+    if (btn) btn.textContent = '⏸ 暂停';
+    fitTimerInterval = setInterval(() => {
+      fitTimerSec--;
+      updateFitTimerDisplay();
+      if (fitTimerSec <= 0) {
+        clearInterval(fitTimerInterval);
+        fitTimerInterval = null;
+        if (btn) btn.textContent = '✅ 完成 · 重来';
+      }
+    }, 1000);
+  };
+
+  function renderFitness() {
+    const grid = document.getElementById('fitness-grid');
+    if (!grid) return;
+    let doneCount = 0;
+    grid.innerHTML = FITNESS_ROUTINES.map(r => {
+      const done = Boolean(saved.fitness[r.id]);
+      if (done) doneCount++;
+      return `
+        <article class="meal-card ${done ? 'done' : ''}">
+          <div class="meal-head">
+            <span class="meal-slot">${r.slot}</span>
+            <span class="meal-source">${r.cat}</span>
+          </div>
+          <h3 class="meal-title">${r.title}</h3>
+          <div style="font-size:0.78rem;font-weight:700;color:var(--primary-dark);">${r.sets}</div>
+          <p style="font-size:0.8rem;color:var(--muted);line-height:1.55;margin:0;">${r.desc}</p>
+          <div class="meal-actions" style="margin-top:auto;">
+            <button type="button" class="btn-sm" onclick="setFitTimer(${r.id === 'masseter' ? 60 : r.id === 'neck' ? 45 : 30})">⏱️ 设倒计时</button>
+            <button type="button" class="btn-sm ${done ? 'checked' : ''}" onclick="toggleFitness('${r.id}')">
+              ${done ? '✅ 今日已练' : '○ 标记完成'}
+            </button>
+          </div>
+        </article>`;
+    }).join('');
+    const badge = document.getElementById('fit-progress-badge');
+    if (badge) badge.textContent = `今日已完成 ${doneCount} / ${FITNESS_ROUTINES.length}`;
+    const tabBtn = document.getElementById('tab-btn-fitness');
+    if (tabBtn) tabBtn.textContent = `🏋️ 健身辅助 · 体态与脸部对称 (${doneCount}/${FITNESS_ROUTINES.length})`;
+  }
+
+  window.toggleFitness = id => {
+    if (!saved.fitness) saved.fitness = {};
+    saved.fitness[id] = !saved.fitness[id];
+    saveState();
+    renderFitness();
+    renderPlan();
+  };
+  window.resetFitChecks = () => {
+    saved.fitness = {};
+    saveState();
+    renderFitness();
+    renderPlan();
+  };
+
+  // =========================================================================
   // 4. EVENT LISTENERS
   // =========================================================================
   const allInputs = [els.weight, els.height, els.age, els.sex, els.activity, els.people, els.p2Weight, els.p2Height, els.p2Age, els.p2Activity, els.p2Goal];
@@ -1344,7 +1529,7 @@
       document.querySelectorAll('[data-tab]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       activeTab = btn.dataset.tab;
-      ['plan', 'prep', 'grocery'].forEach(t => {
+      ['plan', 'prep', 'grocery', 'fitness'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== activeTab);
       });
     });
@@ -1352,12 +1537,15 @@
 
   document.getElementById('btn-reset-checks').addEventListener('click', () => {
     saved.eaten = {};
+    saved.fitness = {};
     saveState();
     renderPlan();
+    renderFitness();
   });
 
   renderPlan();
   renderGrocery();
+  renderFitness();
 })();
 </script>
 </body>
