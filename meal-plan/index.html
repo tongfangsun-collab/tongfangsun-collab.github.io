@@ -520,6 +520,8 @@
         <span class="brand-badge">72kg · 181cm 定制版</span>
       </div>
       <div class="nav-links">
+        <button type="button" class="nav-btn" onclick="openTab('face')" style="border-color:var(--primary);color:var(--primary-dark);font-weight:700;">💆 脸部对称跟练</button>
+        <button type="button" class="nav-btn" onclick="openTab('muscle')" style="border-color:var(--primary);color:var(--primary-dark);font-weight:700;">🏋️ 薄肌增肌 4 练</button>
         <a href="../" class="nav-btn">← 返回作品集</a>
         <button id="btn-reset-checks" class="nav-btn">↻ 重置今日打卡</button>
       </div>
@@ -690,12 +692,13 @@
       </div>
     </section>
 
-    <!-- TABS: 7-DAY PLAN | PREP & STORAGE SOP | GROCERY LIST | FITNESS ASSISTANT -->
+    <!-- TABS: 7-DAY PLAN | PREP & STORAGE SOP | GROCERY LIST | FACE | MUSCLE -->
     <div class="tabs-bar">
       <button class="tab-btn active" data-tab="plan">📅 一周 7 天食谱</button>
       <button class="tab-btn" data-tab="prep">🧊 备餐流程与保存法</button>
       <button id="tab-btn-grocery" class="tab-btn" data-tab="grocery">🛒 美超采购清单 (~$112/周 · 2人合计)</button>
-      <button id="tab-btn-fitness" class="tab-btn" data-tab="fitness">🏋️ 健身辅助 · 体态与脸部对称</button>
+      <button id="tab-btn-face" class="tab-btn" data-tab="face">💆 脸部对称跟练 (0/8)</button>
+      <button id="tab-btn-muscle" class="tab-btn" data-tab="muscle">🏋️ 薄肌增肌 4 练</button>
     </div>
 
     <!-- TAB 1: 7-DAY MEAL PLAN -->
@@ -755,35 +758,126 @@
       <div class="grocery-grid" id="grocery-grid"></div>
     </section>
 
-    <!-- TAB 4: FITNESS & FACIAL SYMMETRY ASSISTANT -->
-    <section id="tab-fitness" class="hidden">
+    <!-- TAB 4: FACIAL SYMMETRY 8-STEP ROUTINE -->
+    <section id="tab-face" class="hidden">
       <div class="card" style="margin-bottom:16px;">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
           <div>
-            <h3 class="card-title" style="margin-bottom:4px;">🏋️ 健身辅助 · 脸部不对称与体态矫正日常</h3>
-            <p style="font-size:0.8rem;color:var(--muted);margin:0;">结合减脂餐作息（早/午/练后/睡前），每天 10 分钟改善高低肩、头前引、咬肌偏大与视觉大小脸。</p>
+            <h3 class="card-title" style="margin-bottom:4px;">💆 面部对称度调整与每日跟练（早晚共 6 分钟）</h3>
+            <p style="font-size:0.8rem;color:var(--muted);margin:0;">执行原则：<strong>先松右侧紧绷 → 再调正下颌 → 再练弱侧微笑 → 最后均衡眼周</strong>（切忌两边对称猛练）。</p>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span id="fit-progress-badge" style="font-size:0.8rem;font-weight:700;color:var(--primary-dark);background:var(--primary-soft);padding:5px 12px;border-radius:999px;">今日已完成 0 / 6</span>
-            <a href="https://share.gemini.google/cTlYIpQo99mq" target="_blank" rel="noopener noreferrer" class="btn-sm" style="text-decoration:none;">📖 查看原版 Gemini 指南 ↗</a>
+            <span id="face-progress-badge" style="font-size:0.8rem;font-weight:700;color:var(--primary-dark);background:var(--primary-soft);padding:5px 12px;border-radius:999px;">今日已完成 0 / 8</span>
+            <button type="button" id="btn-face-mode-all" class="btn-sm checked" onclick="setFaceMode('all')">🌙 睡前完整 8 步 (5min)</button>
+            <button type="button" id="btn-face-mode-am" class="btn-sm" onclick="setFaceMode('am')">🌅 早起速练 5+6+8 (3min)</button>
           </div>
         </div>
-        <!-- Mini Workout Timer -->
+        <!-- Mini Timer -->
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--border);">
           <div style="display:flex;align-items:center;gap:10px;">
-            <span style="font-size:0.82rem;font-weight:700;">⏱️ 拉伸/按摩倒计时：</span>
-            <strong id="fit-timer-display" style="font-size:1.25rem;font-variant-numeric:tabular-nums;color:var(--primary-dark);">00:45</strong>
+            <span style="font-size:0.82rem;font-weight:700;">⏱️ 跟练/保持倒计时：</span>
+            <strong id="fit-timer-display" style="font-size:1.25rem;font-variant-numeric:tabular-nums;color:var(--primary-dark);">00:30</strong>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn-sm" onclick="setFitTimer(5)">5s</button>
+            <button type="button" class="btn-sm" onclick="setFitTimer(15)">15s</button>
             <button type="button" class="btn-sm" onclick="setFitTimer(30)">30s</button>
-            <button type="button" class="btn-sm" onclick="setFitTimer(45)">45s</button>
             <button type="button" class="btn-sm" onclick="setFitTimer(60)">60s</button>
             <button type="button" id="btn-fit-start" class="btn-sm checked" onclick="toggleFitTimer()">▶ 开始</button>
-            <button type="button" class="btn-sm" onclick="resetFitChecks()">↺ 重置今日打卡</button>
+            <button type="button" class="btn-sm" onclick="resetFaceChecks()">↺ 重置今日</button>
           </div>
         </div>
       </div>
-      <div id="fitness-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;"></div>
+
+      <!-- 8 Steps Grid -->
+      <div id="face-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:16px;"></div>
+
+      <!-- Diagnosis, 4-Week Tracker, Habits & Safety -->
+      <div class="sop-grid">
+        <div class="sop-card">
+          <span class="sop-tag">专属力学闭环诊断</span>
+          <h3>🔍 为什么会不对称？</h3>
+          <ul>
+            <li><strong>下颌左旋与大小脸</strong>：右侧咀嚼多 + 右侧睡 → 右侧咬肌/颞肌/深层翼内肌紧绷拉紧右侧下颌角，迫使下巴尖向左偏转。</li>
+            <li><strong>左侧法令纹更深</strong>：下巴左旋压缩左侧软组织空间，且微笑时左侧提上唇鼻翼肌抢跑折叠。</li>
+            <li><strong>疲劳时左眼偏小</strong>：左眼提上睑肌与苗勒氏肌耐力储备略弱，且右侧额肌/颞肌张力高将右眼拉得更开。</li>
+          </ul>
+        </div>
+        <div class="sop-card">
+          <span class="sop-tag">日常习惯避坑 &amp; 安全红线</span>
+          <h3>⚠️ 必看细节（防反弹）</h3>
+          <ul>
+            <li><strong>静息口腔姿势</strong>：嘴唇轻闭、上下后槽牙留 1–2mm 缝隙（切忌紧咬），全舌轻贴上颚，舌尖抵门牙后 5mm。</li>
+            <li><strong>双侧均衡咀嚼</strong>：戒纯右嚼，但也别只用左侧猛啃；左右同时嚼或每 3–5 口交替，少吃牛肉干/坚果/口香糖。</li>
+            <li><strong>睡姿 &amp; 上镜</strong>：改为<strong>平躺仰睡</strong>（膝下垫枕防翻身）；拍照自然抿嘴笑或微露上排 6 颗牙。</li>
+            <li><strong>关节零弹响原则</strong>：若耳前关节出现咔哒弹响或疼痛，立刻缩小张嘴幅度至 1 指宽以内；口内捏揉前务必剪指甲洗手。</li>
+          </ul>
+        </div>
+        <div class="sop-card">
+          <span class="sop-tag">4 周周期进度追踪</span>
+          <h3>📆 阶段打卡</h3>
+          <div id="face-weeks-list" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: MUSCLE HYPERTROPHY 4-DAY SPLIT -->
+    <section id="tab-muscle" class="hidden">
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+          <div>
+            <h3 class="card-title" style="margin-bottom:4px;">🏋️ 薄肌增肌 · 窄骨架 4 天视觉加宽训练计划</h3>
+            <p style="font-size:0.8rem;color:var(--muted);margin:0;">目标体脂 11%–13% · 胸肩背轮廓成型（4–8个月）：主攻<strong>三角肌中束</strong>、<strong>肱三头肌</strong>与<strong>宽握倒三角</strong>，切忌每天练同一肌群。</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="muscle-progress-badge" style="font-size:0.8rem;font-weight:700;color:var(--primary-dark);background:var(--primary-soft);padding:5px 12px;border-radius:999px;">本日已完成 0 / 6</span>
+            <button type="button" id="btn-copy-xunji" class="btn-sm checked" onclick="copyXunjiPlan()">📋 一键复制「训记」导入文本</button>
+          </div>
+        </div>
+
+        <!-- Workout Day Selector -->
+        <div id="muscle-days-row" class="days-row" style="margin-bottom:12px;"></div>
+
+        <!-- Rest Timer + Warmup / Cardio / Supplements Bar -->
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--border);">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:0.82rem;font-weight:700;">⏱️ 组间休息倒计时：</span>
+            <strong id="rest-timer-display" style="font-size:1.25rem;font-variant-numeric:tabular-nums;color:var(--primary-dark);">01:30</strong>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn-sm" onclick="setRestTimer(60)">60s</button>
+            <button type="button" class="btn-sm" onclick="setRestTimer(90)">90s</button>
+            <button type="button" class="btn-sm" onclick="setRestTimer(120)">120s</button>
+            <button type="button" id="btn-rest-start" class="btn-sm checked" onclick="toggleRestTimer()">▶ 开始休息</button>
+            <button type="button" class="btn-sm" onclick="resetMuscleDay()">↺ 重置本日</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercises Grid -->
+      <div id="muscle-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:16px;"></div>
+
+      <!-- Warmup, Cardio, Supplements & Principles -->
+      <div class="sop-grid">
+        <div class="sop-card">
+          <span class="sop-tag">关节保护 &amp; 有氧配合</span>
+          <h3>🛡️ 热身、有氧与窄骨架铁律</h3>
+          <ul>
+            <li><strong>练前 8–10 分钟热身</strong>：活动肩袖肌群与胸椎，注重 8–12 次中等重量离心控制，不盲目冲极限大重量。</li>
+            <li><strong>视觉加宽核心</strong>：三角肌中束（侧平举 5×15 高次数）拓宽肩线 + 肱三头肌撑满袖口 + 宽握高位下拉与绳索面拉打造倒三角。</li>
+            <li><strong>有氧安排</strong>：每周挑 2 个<strong>非腿部训练日</strong>，力量后加 20–25 分钟慢跑或坡度快走，稳住 11%–13% 体脂与下颌线。</li>
+          </ul>
+        </div>
+        <div class="sop-card">
+          <span class="sop-tag">清淡高蛋白 · 2350–2500 kcal</span>
+          <h3>🍌 练前 / 练后补剂与加餐节点</h3>
+          <ul>
+            <li><strong>练前 1 小时</strong>：香蕉 1 根 + <strong>肌酸 5g</strong>（温水冲服，提升高组数耐力）。</li>
+            <li><strong>练后即时</strong>：乳清蛋白粉 1 勺（约 25g 蛋白）+ 250ml 水或脱脂奶，快速开启肌肉合成窗口。</li>
+            <li><strong>练后正餐 &amp; 晚间</strong>：180g 清淡瘦肉/海鲈鱼 + 150g 杂粮饭/红薯 + 大份时蔬（低油低盐防夜间水肿）；睡前可选 100g 无糖希腊酸奶或 1 个水煮蛋。</li>
+          </ul>
+        </div>
+      </div>
     </section>
 
     <!-- BILIBILI VIDEO & GEMINI REFERENCES -->
@@ -1212,17 +1306,17 @@
     // Render meals for activeDay
     const meals = getDayMeals(activeDay, nutrition);
     const mealFitMap = [
-      { id: 'chin', label: '🌅 餐前/晨起辅助：靠墙收下巴 + 颈肩拉伸（消水肿正体态）' },
-      { id: 'chew', label: '🍱 进餐辅助：刻意用偏弱侧多咀嚼 30%，双侧均衡咀嚼' },
-      { id: 'masseter', label: '🏋️ 练后/午后辅助：咬肌筋膜放松 + 舌顶上腭下颌线训练' },
-      { id: 'smile', label: '🌙 餐后/睡前辅助：弱侧微笑控制 + 仰卧/交替侧睡防压脸' }
+      { id: 'f5', label: '🌅 早起洗漱 3min 脸部速练：中线开合(5) + 右侧微笑(6) + 左眼耐力(8)' },
+      { id: 'f3', label: '🍱 午餐习惯：左右同时或 3–5 口交替小口咀嚼，戒纯右侧硬啃' },
+      { id: 'm_pre', label: '🏋️ 练前 1h 香蕉+肌酸5g / 练后 1 勺乳清蛋白 + 4 练分化打卡' },
+      { id: 'f1', label: '🌙 睡前 5min 脸部完整 8 步（热敷右侧+口内松解）+ 平躺仰睡' }
     ];
     let eatenKcal = 0;
     document.getElementById('meals-grid').innerHTML = meals.map((m, mi) => {
       const isDone = Boolean(saved.eaten[m.eatenKey]);
       if (isDone) eatenKcal += m.kcal;
       const hint = mealFitMap[mi] || mealFitMap[0];
-      const fitDone = Boolean((saved.fitness || {})[hint.id]);
+      const fitDone = Boolean((saved.face || {})[hint.id]);
       return `
         <article class="meal-card ${isDone ? 'done' : ''}">
           <div class="meal-head">
@@ -1239,7 +1333,7 @@
             <span>🍚 C ${m.c}g</span>
             <span>🥑 F ${m.f}g</span>
           </div>
-          <div onclick="toggleFitness('${hint.id}')" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;font-size:0.74rem;cursor:pointer;border:1px dashed ${fitDone ? 'var(--primary)' : 'var(--border)'};background:${fitDone ? 'var(--primary-soft)' : 'var(--bg)'};color:${fitDone ? 'var(--primary-dark)' : 'var(--muted)'};">
+          <div onclick="toggleFace('${hint.id}')" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;font-size:0.74rem;cursor:pointer;border:1px dashed ${fitDone ? 'var(--primary)' : 'var(--border)'};background:${fitDone ? 'var(--primary-soft)' : 'var(--bg)'};color:${fitDone ? 'var(--primary-dark)' : 'var(--muted)'};">
             <span>${fitDone ? '☑' : '☐'} ${hint.label}</span>
             <span style="font-weight:700;white-space:nowrap;">${fitDone ? '已练' : '打卡'}</span>
           </div>
@@ -1370,62 +1464,86 @@
   };
 
   // =========================================================================
-  // 3.5 FITNESS & FACIAL SYMMETRY ASSISTANT
+  // 3.5 FACIAL SYMMETRY 8-STEP ROUTINE & 4-DAY MUSCLE HYPERTROPHY PLAN
   // =========================================================================
-  if (!saved.fitness) saved.fitness = {};
-  const FITNESS_ROUTINES = [
+  if (!saved.face) saved.face = {};
+  if (!saved.faceWeeks) saved.faceWeeks = {};
+  if (!saved.muscle) saved.muscle = {};
+
+  let faceMode = 'all'; // all | am
+  const FACE_STEPS = [
     {
-      id: 'chin',
-      slot: '🌅 晨起 / 早餐前',
-      cat: '体态矫正',
-      title: '靠墙收下巴 (Chin Tuck)',
-      sets: '3 组 × 15 次 · 每次保持 3 秒',
-      desc: '后脑勺、肩胛骨、臀部贴墙，水平向后收下巴（挤出双下巴感），纠正头前引与圆肩导致的面部下垂和视觉歪斜。'
+      id: 'f1', step: '1. 热敷预热', am: false, timer: 60,
+      title: '右侧下颌温热敷（仅敷右侧）',
+      sets: '1 组 × 1–2 分钟（睡前洗脸时做）',
+      desc: '用温热毛巾敷在右侧咬肌与下颌角，软化长期右嚼导致的右侧紧绷肌群。',
+      videos: []
     },
     {
-      id: 'neck',
-      slot: '🌅 晨起 / 练后',
-      cat: '颈肩放松',
-      title: '胸锁乳突肌 & 上斜方肌拉伸',
-      sets: '左右各 45 秒 × 2 组',
-      desc: '单手压住锁骨，头向对侧微仰拉伸颈前侧；紧绷侧（通常偏高肩一侧）多拉 15 秒，改善高低肩与偏头。'
+      id: 'f2', step: '2. 表层松解', am: false, timer: 30,
+      title: '右侧咬肌 & 颞肌按压拉伸（仅做右侧）',
+      sets: '1 组 × 5–8 次张闭口（每次压 5s）+ 右太阳穴打圈 30s',
+      desc: '指腹按住右侧下颌角最硬的咬肌不动，缓慢张嘴再合上拉长肌纤维，随后打圈揉右侧太阳穴。',
+      videos: [{ label: '📺 Masseter Release - Dr. Lauren Rivera', url: 'https://www.youtube.com/watch?v=vbjMXJg4c78' }]
     },
     {
-      id: 'chew',
-      slot: '🍱 午餐 / 进餐中',
-      cat: '咬肌平衡',
-      title: '双侧均衡咀嚼法（弱侧优先）',
-      sets: '每口咀嚼 20 下 · 弱侧多占 30%',
-      desc: '进食鸡胸肉、牛肉等有嚼劲的减脂餐时，刻意先用脸偏小/咬肌偏弱一侧咀嚼，告别单侧偏咀嚼。'
+      id: 'f3', step: '3. 深层口内松解', am: false, timer: 60,
+      title: '口腔内侧不对称捏揉（右70% / 左30%）',
+      sets: '右侧后方 60s（酸点停 5–8s）+ 左侧鼻翼旁 30s',
+      desc: '洗净手（剪短指甲），大拇指进口腔内侧与食指捏揉：右侧深入后槽牙后方捏松咬肌与翼内肌；左侧仅轻揉鼻翼旁与嘴角内壁（不揉左下颌角）。',
+      videos: [
+        { label: '📺 Medial Pterygoid - Dr. Notley', url: 'https://www.youtube.com/watch?v=BKkq5qvScaw' },
+        { label: '📺 Buccal Massage 101', url: 'https://www.youtube.com/watch?v=Z1vh_R7cHZ8' }
+      ]
     },
     {
-      id: 'masseter',
-      slot: '🏋️ 练后 / 下午加餐',
-      cat: '咬肌放松',
-      title: '咬肌筋膜放松 + 舌顶上腭',
-      sets: '偏大侧按揉 60s / 弱侧 20s + 保持 2 分钟',
-      desc: '指关节沿颧骨下缘至下颌角打圈按揉酸胀咬肌；随后全舌轻贴上腭（Mewing）并用鼻呼吸，收紧下颌线。'
+      id: 'f4', step: '4. 神经断电', am: false, timer: 5,
+      title: '下巴微抵抗放松法（PIR）',
+      sets: '1 组 × 3–5 次（对抗 5s，间隔休息 3s）',
+      desc: '舌尖顶上颚，两指轻托下巴底部向上微顶，下巴用 15% 微力向下抗阻张嘴，触发右侧咬肌反射性断电放松。',
+      videos: []
     },
     {
-      id: 'smile',
-      slot: '🌙 晚餐后 / 睡前',
-      cat: '肌力对称',
-      title: '弱侧微笑 & 鼓腮控制训练',
-      sets: '弱侧 15 次 × 2 组',
-      desc: '照镜子只提拉口角偏低一侧的苹果肌并保持 3 秒，再左右交替鼓腮移动空气，激活弱侧表情肌。'
+      id: 'f5', step: '5. 下颌回正', am: true, timer: 15,
+      title: '镜像垂直中线开合训练',
+      sets: '2 组 × 10 次（每次 3s，组间休 15s）',
+      desc: '正对镜子，舌尖轻顶上颚，控制下巴沿鼻尖到下巴尖的垂直中线直上直下张开（约两指宽）再合上，防止下巴往左偏。',
+      videos: [
+        { label: '📺 Jaw Shift Fix - Dr. Joe Damiani', url: 'https://www.youtube.com/watch?v=bbRY7_umo5I' },
+        { label: '📺 6x6 Jaw Method - Priya Mistry DDS', url: 'https://www.youtube.com/watch?v=XvrNT8ueITQ' }
+      ]
     },
     {
-      id: 'sleep',
-      slot: '🌙 睡前防反弹',
-      cat: '日常习惯',
-      title: '睡姿 & 托腮/二郎腿自检',
-      sets: '全天保持 · 睡前确认',
-      desc: '尽量仰卧睡或左右交替侧睡（切忌长期压迫同一侧脸颊），全天戒掉单手托腮与跷二郎腿（骨盆歪斜会传导至颈部与脸型）。'
+      id: 'f6', step: '6. 微笑对称', am: true, timer: 15,
+      title: '按住左侧鼻翼、唤醒右侧苹果肌',
+      sets: '2 组 × 10 次（保持 3s，组间休 15s）',
+      desc: '手指轻按左侧鼻翼旁与嘴角之间（抑制左脸抢跑折叠法令纹），单独调动右侧苹果肌与右嘴角向上微笑。',
+      videos: []
+    },
+    {
+      id: 'f7', step: '7. 法令纹撑开', am: false, timer: 5,
+      title: '口腔鼓气左右推压',
+      sets: '1 组 × 5 次（左右各 5s 算 1 次，换气休 3s）',
+      desc: '闭紧双唇鼓气，先顶向左侧面颊撑开左侧法令纹内侧筋膜，再转至右侧面颊平衡张力。',
+      videos: [{ label: '📺 Buccal for Nasolabial Folds', url: 'https://www.youtube.com/watch?v=6H0wQEYqtwU' }]
+    },
+    {
+      id: 'f8', step: '8. 眼周平衡', am: true, timer: 30,
+      title: '按住左眉、单练左眼提上睑肌',
+      sets: '2 组 × 12 次（睁大保持 3s，休 15s）+ 右眉周轻推 30s',
+      desc: '指腹轻按左眉眉骨固定额肌（防挑眉），单独用左眼上眼皮用力睁大提升耐力；随后轻揉右侧眉头至太阳穴。',
+      videos: []
     }
   ];
 
-  let fitTimerSec = 45;
-  let fitTimerInterval = null;
+  const FACE_WEEKS = [
+    { id: 'w1', title: '第 1 周（松解适应期）', desc: '掌握“松右侧”与找准发力点，口内保持 5 分酸胀感，动作 5 张嘴幅度宁小勿大。' },
+    { id: 'w2', title: '第 2 周（张力平衡期）', desc: '右侧腮帮硬结紧绷感下降，交替用左侧咀嚼软食时右侧不再明显发酸。' },
+    { id: 'w3', title: '第 3 周（神经重塑期）', desc: '动作 6（右笑）与动作 8（左眼）静态保持从 3 秒延长至 4–5 秒，强化弱侧耐力。' },
+    { id: 'w4', title: '第 4 周及以后（日常巩固期）', desc: '下颌中线与微笑趋稳，维持正确口腔姿势、仰睡与双侧咀嚼，每天挑 3–4 动作巩固。' }
+  ];
+
+  let fitTimerSec = 30, fitTimerInterval = null;
   function updateFitTimerDisplay() {
     const m = String(Math.floor(fitTimerSec / 60)).padStart(2, '0');
     const s = String(fitTimerSec % 60).padStart(2, '0');
@@ -1433,76 +1551,269 @@
     if (el) el.textContent = `${m}:${s}`;
   }
   window.setFitTimer = sec => {
-    clearInterval(fitTimerInterval);
-    fitTimerInterval = null;
-    fitTimerSec = sec;
-    updateFitTimerDisplay();
-    const btn = document.getElementById('btn-fit-start');
-    if (btn) btn.textContent = '▶ 开始';
+    clearInterval(fitTimerInterval); fitTimerInterval = null; fitTimerSec = sec; updateFitTimerDisplay();
+    const btn = document.getElementById('btn-fit-start'); if (btn) btn.textContent = '▶ 开始';
   };
   window.toggleFitTimer = () => {
     const btn = document.getElementById('btn-fit-start');
-    if (fitTimerInterval) {
-      clearInterval(fitTimerInterval);
-      fitTimerInterval = null;
-      if (btn) btn.textContent = '▶ 继续';
-      return;
-    }
-    if (fitTimerSec <= 0) fitTimerSec = 45;
+    if (fitTimerInterval) { clearInterval(fitTimerInterval); fitTimerInterval = null; if (btn) btn.textContent = '▶ 继续'; return; }
+    if (fitTimerSec <= 0) fitTimerSec = 30;
     if (btn) btn.textContent = '⏸ 暂停';
     fitTimerInterval = setInterval(() => {
-      fitTimerSec--;
-      updateFitTimerDisplay();
-      if (fitTimerSec <= 0) {
-        clearInterval(fitTimerInterval);
-        fitTimerInterval = null;
-        if (btn) btn.textContent = '✅ 完成 · 重来';
-      }
+      fitTimerSec--; updateFitTimerDisplay();
+      if (fitTimerSec <= 0) { clearInterval(fitTimerInterval); fitTimerInterval = null; if (btn) btn.textContent = '✅ 完成 · 重来'; }
     }, 1000);
   };
 
-  function renderFitness() {
-    const grid = document.getElementById('fitness-grid');
+  window.setFaceMode = mode => {
+    faceMode = mode;
+    document.getElementById('btn-face-mode-all').classList.toggle('checked', mode === 'all');
+    document.getElementById('btn-face-mode-am').classList.toggle('checked', mode === 'am');
+    renderFace();
+  };
+
+  function renderFace() {
+    const grid = document.getElementById('face-grid');
     if (!grid) return;
-    let doneCount = 0;
-    grid.innerHTML = FITNESS_ROUTINES.map(r => {
-      const done = Boolean(saved.fitness[r.id]);
-      if (done) doneCount++;
+    const list = faceMode === 'am' ? FACE_STEPS.filter(s => s.am) : FACE_STEPS;
+    const totalDone = FACE_STEPS.filter(s => saved.face[s.id]).length;
+    grid.innerHTML = list.map(r => {
+      const done = Boolean(saved.face[r.id]);
+      const vidHtml = r.videos.length
+        ? `<div style="display:flex;flex-wrap:wrap;gap:6px;">${r.videos.map(v => `<a href="${v.url}" target="_blank" rel="noopener noreferrer" style="font-size:0.74rem;color:var(--primary-dark);text-decoration:none;background:var(--primary-soft);padding:3px 8px;border-radius:6px;font-weight:600;">${v.label} ↗</a>`).join('')}</div>`
+        : '';
       return `
         <article class="meal-card ${done ? 'done' : ''}">
           <div class="meal-head">
-            <span class="meal-slot">${r.slot}</span>
-            <span class="meal-source">${r.cat}</span>
+            <span class="meal-slot">${r.step}</span>
+            <span class="meal-source">${r.am ? '🌅 早晚必练' : '🌙 睡前松解'}</span>
           </div>
           <h3 class="meal-title">${r.title}</h3>
           <div style="font-size:0.78rem;font-weight:700;color:var(--primary-dark);">${r.sets}</div>
           <p style="font-size:0.8rem;color:var(--muted);line-height:1.55;margin:0;">${r.desc}</p>
+          ${vidHtml}
           <div class="meal-actions" style="margin-top:auto;">
-            <button type="button" class="btn-sm" onclick="setFitTimer(${r.id === 'masseter' ? 60 : r.id === 'neck' ? 45 : 30})">⏱️ 设倒计时</button>
-            <button type="button" class="btn-sm ${done ? 'checked' : ''}" onclick="toggleFitness('${r.id}')">
-              ${done ? '✅ 今日已练' : '○ 标记完成'}
+            <button type="button" class="btn-sm" onclick="setFitTimer(${r.timer})">⏱️ ${r.timer}s 倒计时</button>
+            <button type="button" class="btn-sm ${done ? 'checked' : ''}" onclick="toggleFace('${r.id}')">
+              ${done ? '✅ 已完成' : '○ 标记完成'}
             </button>
           </div>
         </article>`;
     }).join('');
-    const badge = document.getElementById('fit-progress-badge');
-    if (badge) badge.textContent = `今日已完成 ${doneCount} / ${FITNESS_ROUTINES.length}`;
-    const tabBtn = document.getElementById('tab-btn-fitness');
-    if (tabBtn) tabBtn.textContent = `🏋️ 健身辅助 · 体态与脸部对称 (${doneCount}/${FITNESS_ROUTINES.length})`;
+
+    const badge = document.getElementById('face-progress-badge');
+    if (badge) badge.textContent = `今日已完成 ${totalDone} / ${FACE_STEPS.length}`;
+    const tabBtn = document.getElementById('tab-btn-face');
+    if (tabBtn) tabBtn.textContent = `💆 脸部对称跟练 (${totalDone}/${FACE_STEPS.length})`;
+
+    const wkBox = document.getElementById('face-weeks-list');
+    if (wkBox) {
+      wkBox.innerHTML = FACE_WEEKS.map(w => {
+        const chk = Boolean(saved.faceWeeks[w.id]);
+        return `
+          <div onclick="toggleFaceWeek('${w.id}')" style="padding:8px 10px;border-radius:10px;border:1px solid ${chk ? 'var(--primary)' : 'var(--border)'};background:${chk ? 'var(--primary-soft)' : 'var(--bg)'};cursor:pointer;font-size:0.78rem;">
+            <div style="font-weight:700;color:${chk ? 'var(--primary-dark)' : 'var(--text)'};">${chk ? '☑' : '☐'} ${w.title}</div>
+            <div style="color:var(--muted);margin-top:2px;">${w.desc}</div>
+          </div>`;
+      }).join('');
+    }
   }
 
-  window.toggleFitness = id => {
-    if (!saved.fitness) saved.fitness = {};
-    saved.fitness[id] = !saved.fitness[id];
+  window.toggleFace = id => {
+    if (!saved.face) saved.face = {};
+    saved.face[id] = !saved.face[id];
     saveState();
-    renderFitness();
+    renderFace();
     renderPlan();
   };
-  window.resetFitChecks = () => {
-    saved.fitness = {};
+  window.toggleFaceWeek = id => {
+    if (!saved.faceWeeks) saved.faceWeeks = {};
+    saved.faceWeeks[id] = !saved.faceWeeks[id];
     saveState();
-    renderFitness();
+    renderFace();
+  };
+  window.resetFaceChecks = () => {
+    saved.face = {};
+    saveState();
+    renderFace();
     renderPlan();
+  };
+
+  // ---- MUSCLE HYPERTROPHY 4-DAY SPLIT ----
+  let activeMuscleDay = 0;
+  const MUSCLE_DAYS = [
+    {
+      name: '第 1 天 · 推',
+      focus: '上胸与肩宽',
+      cardio: '建议力量后加 20–25 分钟慢跑或坡度快走',
+      exercises: [
+        { name: '上斜哑铃卧推', sets: '4组 × 10次', cue: '主攻上胸与锁骨下方饱满度，下放慢控 2 秒' },
+        { name: '平板杠铃卧推', sets: '4组 × 8次', cue: '沉肩收肩胛，保护肩关节不耸肩' },
+        { name: '坐姿哑铃推举', sets: '4组 × 10次', cue: '三角肌前中束发力，肘部微前收 30°' },
+        { name: '哑铃侧平举', sets: '5组 × 15次', cue: '⭐ 视觉加宽核心：高次数泵感，小臂不甩动' },
+        { name: '龙门架绳索夹胸', sets: '3组 × 12次', cue: '顶峰挤压胸肌中缝 1 秒' },
+        { name: '绳索下压', sets: '4组 × 12次', cue: '主攻肱三头肌（占大臂 2/3 体积），锁死大臂' }
+      ]
+    },
+    {
+      name: '第 2 天 · 拉',
+      focus: '倒三角背阔与体态',
+      cardio: '建议力量后加 20–25 分钟慢跑或坡度快走',
+      exercises: [
+        { name: '宽握高位下拉', sets: '4组 × 10次', cue: '⭐ 倒三角核心：下拉至上胸，感受背阔肌外展' },
+        { name: '坐姿绳索划船', sets: '4组 × 10次', cue: '挺胸沉肩，向肚脐方向拉动增厚中背' },
+        { name: '单臂哑铃划船', sets: '3组 × 12次', cue: '纠正左右背阔肌发力不均，向髋部画弧线' },
+        { name: '绳索面拉', sets: '4组 × 15次', cue: '⭐ 体态矫正必练：拉向额头并外旋，改善微含胸' },
+        { name: '直臂下压', sets: '3组 × 12次', cue: '孤立背阔肌下沿，微屈肘全程绷紧' },
+        { name: '哑铃交替弯举', sets: '4组 × 12次', cue: '肘部贴近身体，顶峰旋腕挤压肱二头肌' }
+      ]
+    },
+    {
+      name: '第 3 天 · 下肢核心',
+      focus: '促睾下肢与收紧腰围',
+      cardio: '腿日不额外安排长跑，做好拉伸放松即可',
+      exercises: [
+        { name: '杠铃深蹲', sets: '4组 × 8次', cue: '核心绷紧，膝盖顺脚尖方向，蹲至大腿平行地面' },
+        { name: '罗马尼亚硬拉', sets: '4组 × 10次', cue: '屈髋后推，感受腘绳肌与臀部强烈拉伸' },
+        { name: '坐姿腿屈伸', sets: '3组 × 12次', cue: '顶峰停顿 1 秒雕刻股四头肌线条' },
+        { name: '农夫行走', sets: '4组 × 40步', cue: '提重哑铃挺胸收腹行走，强化核心与斜方稳定' },
+        { name: '悬垂举腿', sets: '4组 × 12次', cue: '卷起骨盆向上，避免借力甩腿' },
+        { name: '平板支撑', sets: '3组 × 60秒', cue: '收紧核心与臀部，腰不塌不撅' }
+      ]
+    },
+    {
+      name: '第 4 天 · 上肢强化',
+      focus: '肩臂轮廓与倒三角精雕',
+      cardio: '可选 20 分钟坡度快走，稳住 11%–13% 体脂',
+      exercises: [
+        { name: '上斜史密斯卧推', sets: '4组 × 10次', cue: '轨迹稳定，专注上胸孤立泵感' },
+        { name: '哑铃侧平举', sets: '5组 × 15次', cue: '⭐ 一周 2 次刺激三角肌中束，稳步拓宽肩线' },
+        { name: '蝴蝶机反向飞鸟', sets: '4组 × 15次', cue: '强化三角肌后束，让肩颈侧面更立体舒展' },
+        { name: '辅助引体向上', sets: '4组 × 10次', cue: '全程控制下放，打开背阔肌宽度' },
+        { name: '仰卧杠铃臂屈伸', sets: '4组 × 12次', cue: '强化肱三头肌长头，显著撑满短袖袖口' },
+        { name: '牧师凳弯举', sets: '4组 × 12次', cue: '彻底防借力，打造清晰手臂线条' }
+      ]
+    }
+  ];
+
+  const XUNJI_IMPORT_TEXT = `第1天 推（上胸与肩宽）
+上斜哑铃卧推 4组 10次
+平板杠铃卧推 4组 8次
+坐姿哑铃推举 4组 10次
+哑铃侧平举 5组 15次
+龙门架绳索夹胸 3组 12次
+绳索下压 4组 12次
+
+第2天 拉（倒三角背阔与体态）
+宽握高位下拉 4组 10次
+坐姿绳索划船 4组 10次
+单臂哑铃划船 3组 12次
+绳索面拉 4组 15次
+直臂下压 3组 12次
+哑铃交替弯举 4组 12次
+
+第3天 下肢与核心
+杠铃深蹲 4组 8次
+罗马尼亚硬拉 4组 10次
+坐姿腿屈伸 3组 12次
+农夫行走 4组 40次
+悬垂举腿 4组 12次
+平板支撑 3组 60秒
+
+第4天 上肢轮廓强化
+上斜史密斯卧推 4组 10次
+哑铃侧平举 5组 15次
+蝴蝶机反向飞鸟 4组 15次
+辅助引体向上 4组 10次
+仰卧杠铃臂屈伸 4组 12次
+牧师凳弯举 4组 12次`;
+
+  let restTimerSec = 90, restTimerInterval = null;
+  function updateRestTimerDisplay() {
+    const m = String(Math.floor(restTimerSec / 60)).padStart(2, '0');
+    const s = String(restTimerSec % 60).padStart(2, '0');
+    const el = document.getElementById('rest-timer-display');
+    if (el) el.textContent = `${m}:${s}`;
+  }
+  window.setRestTimer = sec => {
+    clearInterval(restTimerInterval); restTimerInterval = null; restTimerSec = sec; updateRestTimerDisplay();
+    const btn = document.getElementById('btn-rest-start'); if (btn) btn.textContent = '▶ 开始休息';
+  };
+  window.toggleRestTimer = () => {
+    const btn = document.getElementById('btn-rest-start');
+    if (restTimerInterval) { clearInterval(restTimerInterval); restTimerInterval = null; if (btn) btn.textContent = '▶ 继续'; return; }
+    if (restTimerSec <= 0) restTimerSec = 90;
+    if (btn) btn.textContent = '⏸ 暂停';
+    restTimerInterval = setInterval(() => {
+      restTimerSec--; updateRestTimerDisplay();
+      if (restTimerSec <= 0) { clearInterval(restTimerInterval); restTimerInterval = null; if (btn) btn.textContent = '✅ 下一组!'; }
+    }, 1000);
+  };
+
+  window.copyXunjiPlan = () => {
+    navigator.clipboard.writeText(XUNJI_IMPORT_TEXT).then(() => {
+      const btn = document.getElementById('btn-copy-xunji');
+      if (btn) {
+        btn.textContent = '✅ 已复制！打开「训记」文本导入即可';
+        setTimeout(() => { btn.textContent = '📋 一键复制「训记」导入文本'; }, 2600);
+      }
+    });
+  };
+
+  function renderMuscle() {
+    const daysRow = document.getElementById('muscle-days-row');
+    const grid = document.getElementById('muscle-grid');
+    if (!daysRow || !grid) return;
+
+    daysRow.innerHTML = MUSCLE_DAYS.map((d, i) => {
+      const doneN = d.exercises.filter((_, ei) => saved.muscle[`d${i}_${ei}`]).length;
+      return `
+        <button type="button" class="day-pill ${i === activeMuscleDay ? 'active' : ''}" onclick="selectMuscleDay(${i})">
+          <div class="d-name">${d.name}</div>
+          <div class="d-kcal">${d.focus} · ${doneN}/${d.exercises.length}</div>
+        </button>`;
+    }).join('');
+
+    const cur = MUSCLE_DAYS[activeMuscleDay];
+    let doneCount = 0;
+    grid.innerHTML = cur.exercises.map((ex, ei) => {
+      const key = `d${activeMuscleDay}_${ei}`;
+      const done = Boolean(saved.muscle[key]);
+      if (done) doneCount++;
+      return `
+        <article class="meal-card ${done ? 'done' : ''}">
+          <div class="meal-head">
+            <span class="meal-slot">动作 ${ei + 1}</span>
+            <span class="meal-source">${cur.focus}</span>
+          </div>
+          <h3 class="meal-title">${ex.name}</h3>
+          <div style="font-size:0.84rem;font-weight:800;color:var(--primary-dark);">${ex.sets}</div>
+          <p style="font-size:0.8rem;color:var(--muted);line-height:1.5;margin:0;">${ex.cue}</p>
+          <div class="meal-actions" style="margin-top:auto;">
+            <button type="button" class="btn-sm" onclick="setRestTimer(90);toggleRestTimer();">⏱️ 休 90s</button>
+            <button type="button" class="btn-sm ${done ? 'checked' : ''}" onclick="toggleMuscleEx('${key}')">
+              ${done ? '✅ 已完成' : '○ 标记完成'}
+            </button>
+          </div>
+        </article>`;
+    }).join('');
+
+    const badge = document.getElementById('muscle-progress-badge');
+    if (badge) badge.textContent = `${cur.name}：${doneCount} / ${cur.exercises.length} · ${cur.cardio}`;
+  }
+
+  window.selectMuscleDay = i => { activeMuscleDay = i; renderMuscle(); };
+  window.toggleMuscleEx = key => {
+    if (!saved.muscle) saved.muscle = {};
+    saved.muscle[key] = !saved.muscle[key];
+    saveState();
+    renderMuscle();
+  };
+  window.resetMuscleDay = () => {
+    const cur = MUSCLE_DAYS[activeMuscleDay];
+    cur.exercises.forEach((_, ei) => { delete saved.muscle[`d${activeMuscleDay}_${ei}`]; });
+    saveState();
+    renderMuscle();
   };
 
   // =========================================================================
@@ -1524,12 +1835,24 @@
     });
   });
 
+  window.openTab = tabName => {
+    activeTab = tabName;
+    document.querySelectorAll('[data-tab]').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === tabName);
+    });
+    ['plan', 'prep', 'grocery', 'face', 'muscle'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== activeTab);
+    });
+    const bar = document.querySelector('.tabs-bar');
+    if (bar) bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   document.querySelectorAll('[data-tab]').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('[data-tab]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       activeTab = btn.dataset.tab;
-      ['plan', 'prep', 'grocery', 'fitness'].forEach(t => {
+      ['plan', 'prep', 'grocery', 'face', 'muscle'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== activeTab);
       });
     });
@@ -1537,15 +1860,18 @@
 
   document.getElementById('btn-reset-checks').addEventListener('click', () => {
     saved.eaten = {};
-    saved.fitness = {};
+    saved.face = {};
+    saved.muscle = {};
     saveState();
     renderPlan();
-    renderFitness();
+    renderFace();
+    renderMuscle();
   });
 
   renderPlan();
   renderGrocery();
-  renderFitness();
+  renderFace();
+  renderMuscle();
 })();
 </script>
 </body>
