@@ -1,0 +1,18 @@
+{
+  "name": "减脂与健身每日打卡",
+  "short_name": "减脂打卡",
+  "description": "每日饮食、脸部对称8步跟练、薄肌增肌4练与美超采购打卡 App",
+  "start_url": "./app.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#10b981",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

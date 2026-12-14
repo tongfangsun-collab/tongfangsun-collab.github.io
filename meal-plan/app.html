@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>减脂与健身 · 每日打卡 App</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="减脂打卡" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263245;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-soft: rgba(16, 185, 129, 0.16);
+      --pink: #f472b6;
+      --pink-soft: rgba(244, 114, 182, 0.14);
+      --amber: #f59e0b;
+      --blue: #38bdf8;
+      --radius: 18px;
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #059669;
+      --primary-soft: #ecfdf5;
+      --pink: #db2777;
+      --pink-soft: #fdf2f8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+    }
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+    /* Sticky Top Header */
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .header-left h1 { margin: 0; font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; }
+    .header-left .sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .streak-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 5px 10px; border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16); color: var(--amber);
+      font-size: 0.75rem; font-weight: 800;
+    }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-size: 0.9rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .page { padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+    .hidden { display: none !important; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-title { margin: 0; font-size: 0.92rem; font-weight: 800; }
+    .tag {
+      font-size: 0.7rem; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary);
+    }
+    .tag-pink { background: var(--pink-soft); color: var(--pink); }
+    .muted { color: var(--muted); font-size: 0.76rem; }
+
+    /* Progress Hero Ring */
+    .hero-ring-card {
+      display: flex; align-items: center; gap: 16px;
+      background: linear-gradient(135deg, var(--surface) 0%, color-mix(in srgb, var(--primary) 12%, var(--surface)) 100%);
+    }
+    .ring-wrap { position: relative; width: 92px; height: 92px; flex-shrink: 0; }
+    .ring-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .ring-pct { font-size: 1.35rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .ring-lbl { font-size: 0.65rem; color: var(--muted); }
+    .hero-stats { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mini-stat {
+      padding: 9px 10px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      cursor: pointer; transition: transform 0.12s;
+    }
+    .mini-stat:active { transform: scale(0.97); }
+    .mini-stat .k { font-size: 0.68rem; color: var(--muted); }
+    .mini-stat .v { font-size: 0.95rem; font-weight: 800; margin-top: 2px; }
+
+    /* 14-day Heatmap */
+    .heatmap-row {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 8px;
+    }
+    .heat-cell {
+      aspect-ratio: 1; border-radius: 9px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 0.65rem; color: var(--muted); font-weight: 700;
+    }
+    .heat-cell.lv1 { background: rgba(16, 185, 129, 0.22); color: var(--text); border-color: rgba(16, 185, 129, 0.4); }
+    .heat-cell.lv2 { background: rgba(16, 185, 129, 0.55); color: #fff; border-color: var(--primary); }
+    .heat-cell.lv3 { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .heat-cell.today { outline: 2px solid var(--amber); outline-offset: 1px; }
+
+    /* Checkable Action Rows */
+    .check-item {
+      display: flex; align-items: flex-start; gap: 11px;
+      padding: 12px; border-radius: 14px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .check-item:active { transform: scale(0.985); }
+    .check-item.done {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .check-box {
+      width: 24px; height: 24px; border-radius: 8px; flex-shrink: 0;
+      border: 2px solid var(--border); background: var(--surface);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; font-weight: 900; margin-top: 1px;
+    }
+    .check-item.done .check-box {
+      background: var(--primary); border-color: var(--primary); color: #fff;
+    }
+    .check-body { flex: 1; min-width: 0; }
+    .check-title { font-size: 0.86rem; font-weight: 700; line-height: 1.35; }
+    .check-item.done .check-title { text-decoration: line-through; opacity: 0.78; }
+    .check-desc { font-size: 0.74rem; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+
+    /* Pills & Horizontal Scrollers */
+    .scroll-pills {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .scroll-pills::-webkit-scrollbar { display: none; }
+    .pill-btn {
+      flex-shrink: 0; padding: 8px 13px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); font-size: 0.78rem; font-weight: 700;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+
+    /* Timer Strip */
+    .timer-bar {
+      position: sticky; top: calc(64px + env(safe-area-inset-top)); z-index: 30;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 11px 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    }
+    .timer-num {
+      font-size: 1.45rem; font-weight: 900; font-variant-numeric: tabular-nums;
+      color: var(--primary); letter-spacing: -0.02em;
+    }
+    .btn-xs {
+      padding: 6px 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-xs.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-full {
+      width: 100%; padding: 12px; border-radius: 14px; border: none;
+      background: var(--primary); color: #fff;
+      font-size: 0.86rem; font-weight: 800; cursor: pointer;
+    }
+    .btn-full:active { opacity: 0.88; }
+
+    /* Couple Split Grid */
+    .couple-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .person-card {
+      padding: 11px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--surface-2); font-size: 0.74rem;
+    }
+    .person-card strong { font-size: 0.86rem; }
+
+    /* Bottom Native Tab Bar */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+    }
+    .bottom-nav-inner {
+      max-width: 520px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+    }
+    .nav-tab {
+      border: none; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 6px 2px; border-radius: 12px; cursor: pointer;
+      font-size: 0.66rem; font-weight: 700;
+    }
+    .nav-tab .ico { font-size: 1.25rem; line-height: 1.1; }
+    .nav-tab.active { color: var(--primary); background: var(--primary-soft); }
+
+    .link-chip {
+      display: inline-block; margin-top: 6px; margin-right: 6px;
+      padding: 4px 8px; border-radius: 8px;
+      background: var(--primary-soft); color: var(--primary);
+      font-size: 0.7rem; font-weight: 700; text-decoration: none;
+    }
+    .toast {
+      position: fixed; left: 50%; bottom: calc(82px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a; color: #fff; border: 1px solid var(--primary);
+      padding: 9px 16px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: all 0.22s; z-index: 100;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <h1>🥗 减脂 &amp; 健身打卡</h1>
+        <div class="sub" id="today-date-str">2026年12月14日 · 周一</div>
+      </div>
+      <div class="header-right">
+        <div class="streak-pill">🔥 <span id="streak-num">1</span> 天</div>
+        <button type="button" class="icon-btn" id="btn-theme" onclick="toggleTheme()" aria-label="切换主题">☀️</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: TODAY DASHBOARD -->
+    <main id="view-today" class="page">
+      <!-- Progress Ring -->
+      <section class="card hero-ring-card">
+        <div class="ring-wrap">
+          <svg width="92" height="92" viewBox="0 0 92 92">
+            <circle cx="46" cy="46" r="39" fill="none" stroke="var(--border)" stroke-width="8"/>
+            <circle id="ring-fg" cx="46" cy="46" r="39" fill="none" stroke="var(--primary)" stroke-width="8" stroke-linecap="round" stroke-dasharray="245" stroke-dashoffset="245" transform="rotate(-90 46 46)" style="transition:stroke-dashoffset 0.35s ease;"/>
+          </svg>
+          <div class="ring-center">
+            <span class="ring-pct" id="ring-pct">0%</span>
+            <span class="ring-lbl">今日进度</span>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="mini-stat" onclick="switchTab('meals')">
+            <div class="k">🥗 今日饮食</div>
+            <div class="v" id="stat-meals">0 / 4</div>
+          </div>
+          <div class="mini-stat" onclick="switchTab('face')">
+            <div class="k">💆 脸部对称</div>
+            <div class="v" id="stat-face">0 / 8</div>
+          </div>
+          <div class="mini-stat" onclick="switchTab('muscle')">
+            <div class="k">🏋️ 薄肌增肌</div>
+            <div class="v" id="stat-muscle">0 / 6</div>
+          </div>
+          <div class="mini-stat" onclick="addWater()">
+            <div class="k">💧 饮水 (+1杯)</div>
+            <div class="v" id="stat-water">0 / 8 杯</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Daily Must-Dos -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">⚡ 今日核心打卡清单</h2>
+          <span class="tag" id="today-wave-tag">第 1 轮备餐</span>
+        </div>
+        <div id="today-quick-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </section>
+
+      <!-- Couple Body Stats (BMI & Body Fat) -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">📊 两人体成分与每日配额</h2>
+          <span class="tag">2人合计 3,550 kcal</span>
+        </div>
+        <div class="couple-grid">
+          <div class="person-card" style="border-color:rgba(16,185,129,0.35);">
+            <div style="font-weight:800;color:var(--primary);margin-bottom:4px;">🧑 我 (72kg · 181cm)</div>
+            <div>BMI <strong>22.0</strong> · 体脂 <strong>~16.6%</strong></div>
+            <div class="muted" style="margin-top:4px;">2,120 kcal · P144 / C228 / F70</div>
+          </div>
+          <div class="person-card" style="border-color:rgba(244,114,182,0.35);">
+            <div style="font-weight:800;color:var(--pink);margin-bottom:4px;">💗 女朋友 (52kg · 165cm)</div>
+            <div>BMI <strong>19.1</strong> · 体脂 <strong>~23.5%</strong></div>
+            <div class="muted" style="margin-top:4px;">1,430 kcal · P104 / C155 / F44</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 14-Day Check-in Heatmap -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">📅 近 14 天打卡记录</h2>
+          <span class="muted">按日期自动存档</span>
+        </div>
+        <div id="heatmap-grid" class="heatmap-row"></div>
+      </section>
+    </main>
+
+    <!-- TAB 2: MEALS -->
+    <main id="view-meals" class="page hidden">
+      <div class="scroll-pills" id="meal-days-pills"></div>
+      <div class="card" style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div>
+          <div style="font-size:0.8rem;font-weight:800;" id="meal-wave-title">第 1 轮备餐 · 周一–周二</div>
+          <div class="muted">一周 3 次备餐 · 全程 4°C 冷藏免冷冻</div>
+        </div>
+        <span class="tag" id="meal-eaten-kcal">已吃 0 kcal</span>
+      </div>
+      <div id="mobile-meals-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </main>
+
+    <!-- TAB 3: FACE SYMMETRY -->
+    <main id="view-face" class="page hidden">
+      <div class="timer-bar">
+        <div>
+          <div class="muted" style="font-size:0.68rem;">脸部跟练倒计时</div>
+          <div class="timer-num" id="face-timer-txt">00:30</div>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+          <button type="button" class="btn-xs" onclick="setFaceTimer(5)">5s</button>
+          <button type="button" class="btn-xs" onclick="setFaceTimer(15)">15s</button>
+          <button type="button" class="btn-xs" onclick="setFaceTimer(30)">30s</button>
+          <button type="button" class="btn-xs" onclick="setFaceTimer(60)">60s</button>
+          <button type="button" id="btn-face-timer" class="btn-xs primary" onclick="toggleFaceTimer()">▶ 开始</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="pill-face-all" class="pill-btn active" style="flex:1;" onclick="setFaceMode('all')">🌙 睡前完整 8 步</button>
+        <button type="button" id="pill-face-am" class="pill-btn" style="flex:1;" onclick="setFaceMode('am')">🌅 早起速练 5+6+8</button>
+      </div>
+
+      <div id="mobile-face-list" style="display:flex;flex-direction:column;gap:9px;"></div>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">⚠️ 专属原则与避坑</h2>
+          <span class="tag">先松右侧</span>
+        </div>
+        <div class="muted" style="line-height:1.6;">
+          • <strong>力学闭环</strong>：右嚼+右侧睡导致右侧咬肌/翼内肌紧绷、下巴左旋、左侧法令纹深。<br/>
+          • <strong>静息姿势</strong>：唇轻闭、上下后槽牙留 1–2mm 缝隙，全舌轻贴上颚。<br/>
+          • <strong>安全红线</strong>：耳前关节若咔哒弹响，立即缩小张嘴幅度至 1 指宽内；睡姿改为平躺仰睡。
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 4: MUSCLE 4-DAY SPLIT -->
+    <main id="view-muscle" class="page hidden">
+      <div class="timer-bar">
+        <div>
+          <div class="muted" style="font-size:0.68rem;">组间休息倒计时</div>
+          <div class="timer-num" id="rest-timer-txt">01:30</div>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+          <button type="button" class="btn-xs" onclick="setRestTimer(60)">60s</button>
+          <button type="button" class="btn-xs" onclick="setRestTimer(90)">90s</button>
+          <button type="button" class="btn-xs" onclick="setRestTimer(120)">120s</button>
+          <button type="button" id="btn-rest-timer" class="btn-xs primary" onclick="toggleRestTimer()">▶ 休息</button>
+        </div>
+      </div>
+
+      <div class="scroll-pills" id="muscle-days-pills"></div>
+
+      <div class="card" style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="font-size:0.76rem;color:var(--muted);" id="muscle-day-tip">练前 8–10min 肩袖热身 · 练后 20min 慢跑/坡走</div>
+        <button type="button" class="btn-xs primary" onclick="copyXunji()">📋 复制训记</button>
+      </div>
+
+      <div id="mobile-muscle-list" style="display:flex;flex-direction:column;gap:9px;"></div>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">🍌 练前 / 练后补剂提醒</h2>
+          <span class="tag">薄肌增肌</span>
+        </div>
+        <div class="muted" style="line-height:1.6;">
+          • <strong>练前 1 小时</strong>：香蕉 1 根 + <strong>肌酸 5g</strong>（温水冲服）。<br/>
+          • <strong>练后即时</strong>：乳清蛋白粉 1 勺（约 25g 蛋白）+ 250ml 水/脱脂奶。<br/>
+          • <strong>视觉加宽重点</strong>：侧平举 5×15（三角肌中束）+ 肱三头肌 + 宽握高位下拉 &amp; 绳索面拉。
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 5: GROCERY & APP SETUP -->
+    <main id="view-grocery" class="page hidden">
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">📱 添加到手机桌面（像原生 App 一样）</h2>
+        </div>
+        <div class="muted" style="line-height:1.6;">
+          • <strong>iPhone Safari</strong>：点底部「分享」按钮 ⬆️ → 选择 <strong>「添加到主屏幕」</strong>。<br/>
+          • <strong>Android Chrome</strong>：点右上角 ⋮ → 选择 <strong>「添加到主屏幕 / 安装应用」</strong>。<br/>
+          <div style="margin-top:8px;">
+            <a href="./index.html" class="link-chip">💻 切换到电脑完整计算器版 ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <div id="mobile-grocery-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </main>
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-tab active" data-nav="today" onclick="switchTab('today')">
+        <span class="ico">🏠</span><span>今日</span>
+      </button>
+      <button type="button" class="nav-tab" data-nav="meals" onclick="switchTab('meals')">
+        <span class="ico">🥗</span><span>饮食</span>
+      </button>
+      <button type="button" class="nav-tab" data-nav="face" onclick="switchTab('face')">
+        <span class="ico">💆</span><span>脸部</span>
+      </button>
+      <button type="button" class="nav-tab" data-nav="muscle" onclick="switchTab('muscle')">
+        <span class="ico">🏋️</span><span>增肌</span>
+      </button>
+      <button type="button" class="nav-tab" data-nav="grocery" onclick="switchTab('grocery')">
+        <span class="ico">🛒</span><span>采购</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="toast" class="toast">已保存打卡</div>
+
+  <script>
+    (() => {
+      // ---- Date & Persistent Daily Log ----
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const dateKeyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      const TODAY_KEY = dateKeyOf(now);
+      const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+      const JS_DAY = now.getDay();
+      let activeMealDay = JS_DAY === 0 ? 6 : JS_DAY - 1; // 0=Mon..6=Sun
+
+      document.getElementById('today-date-str').textContent =
+        `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 · ${WEEKDAYS[JS_DAY]}`;
+
+      const STORE_KEY = 'smart_meal_mobile_app_v1';
+      let store = { days: {}, grocery: {}, swaps: {}, muscleDay: 0, theme: 'dark' };
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) store = { ...store, ...JSON.parse(raw) };
+      } catch (e) {}
+
+      function ensureDay(k) {
+        if (!store.days[k]) store.days[k] = { meals: {}, face: {}, muscle: {}, water: 0, quick: {} };
+        return store.days[k];
+      }
+      const todayLog = ensureDay(TODAY_KEY);
+      function save() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {}
+      }
+
+      if (store.theme === 'light') {
+        document.body.classList.add('light');
+        document.getElementById('btn-theme').textContent = '🌙';
+      }
+
+      window.toggleTheme = () => {
+        const isLight = document.body.classList.toggle('light');
+        store.theme = isLight ? 'light' : 'dark';
+        document.getElementById('btn-theme').textContent = isLight ? '🌙' : '☀️';
+        save();
+      };
+
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(window._toastT);
+        window._toastT = setTimeout(() => el.classList.remove('show'), 1800);
+      }
+
+      function beep() {
+        try {
+          if (navigator.vibrate) navigator.vibrate([120, 80, 120]);
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine'; osc.frequency.value = 880;
+          gain.gain.value = 0.08;
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + 0.18);
+        } catch (e) {}
+      }
+
+      // ---- Data ----
+      const DAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+      const MEAL_POOLS = {
+        bf: [
+          { title: '高蛋白隔夜燕麦碗 + 水煮蛋', items: '燕麦 50g + 希腊酸奶 150g + 蓝莓 + 水煮蛋 2 个', kcal: 510 },
+          { title: '全麦鸡胸肉滑蛋三明治', items: '全麦吐司 2 片 + 嫩煎鸡胸 100g + 鸡蛋 1 个 + 生菜', kcal: 520 },
+          { title: '快手美式咖啡 + 豆浆全麦卷', items: '无糖豆浆 + 玉米/紫薯 + 鸡蛋 2 个 + 小番茄', kcal: 490 }
+        ],
+        ln: [
+          { title: '新奥尔良空气炸锅鸡胸便当', items: '去皮鸡胸/鸡腿 180g + 糙米藜麦饭 180g + 蒜蓉西兰花', kcal: 720 },
+          { title: '番茄浓汁炖巴沙鱼盖饭', items: '巴沙鱼柳 200g + 番茄 2 个熬汁 + 杂粮饭 180g + 娃娃菜', kcal: 700 },
+          { title: '黑椒彩椒炒瘦牛肉粒', items: '瘦牛肉粒 170g + 彩椒洋葱 + 蒸红薯/杂粮饭 + 生菜', kcal: 740 }
+        ],
+        sn: [
+          { title: '练前：香蕉 + 肌酸 5g / 练后：乳清蛋白', items: '练前 1h 香蕉 1 根 + 肌酸 5g；练后 1 勺乳清蛋白粉 (25g)', kcal: 240 },
+          { title: '防暴食加餐：希腊酸奶 + 坚果', items: '无糖希腊酸奶 120g + 杏仁 15g + 小黄瓜/黑咖啡', kcal: 220 }
+        ],
+        dn: [
+          { title: '清蒸海鲈鱼 / 蒜香虾仁时蔬碗', items: '虾仁或海鲈鱼 180g + 紫薯/杂粮饭 150g + 大份清炒时蔬', kcal: 610 },
+          { title: '椰子鸡/跷脚牛肉风味清淡瘦肉锅', items: '瘦鸡肉/瘦牛肉 180g + 白玉菇/娃娃菜/豆腐 + 杂粮饭 150g', kcal: 630 }
+        ]
+      };
+
+      const FACE_STEPS = [
+        { id: 'f1', step: '1. 热敷预热', am: false, timer: 60, title: '右侧下颌温热敷（仅敷右侧）', sets: '1 组 × 1–2 分钟', desc: '热毛巾敷右侧咬肌与下颌角，软化长期右嚼紧绷肌群。', videos: [] },
+        { id: 'f2', step: '2. 表层松解', am: false, timer: 30, title: '右侧咬肌 & 颞肌按压拉伸（仅右侧）', sets: '5–8 次张闭口(压5s) + 右太阳穴 30s', desc: '按住右侧最硬咬肌缓慢张闭口，随后打圈揉右侧太阳穴。', videos: [{ label: '📺 Dr. Rivera', url: 'https://www.youtube.com/watch?v=vbjMXJg4c78' }] },
+        { id: 'f3', step: '3. 口内松解', am: false, timer: 60, title: '口腔内侧不对称捏揉（右70%/左30%）', sets: '右后方 60s + 左鼻翼旁 30s', desc: '右侧深入后槽牙后方捏松咬肌翼内肌；左侧仅轻揉鼻翼旁与嘴角内壁。', videos: [{ label: '📺 翼内肌', url: 'https://www.youtube.com/watch?v=BKkq5qvScaw' }, { label: '📺 Buccal', url: 'https://www.youtube.com/watch?v=Z1vh_R7cHZ8' }] },
+        { id: 'f4', step: '4. 神经断电', am: false, timer: 5, title: '下巴微抵抗放松法（PIR）', sets: '3–5 次（对抗 5s，休 3s）', desc: '舌尖顶上颚，两指轻托下巴向上顶，下巴 15% 微力向下抗阻张嘴。', videos: [] },
+        { id: 'f5', step: '5. 下颌回正', am: true, timer: 15, title: '镜像垂直中线开合训练', sets: '2 组 × 10 次（3s/次，休15s）', desc: '对镜舌尖顶上颚，下巴沿鼻尖到下巴中线直上直下开合约两指宽。', videos: [{ label: '📺 Jaw Shift', url: 'https://www.youtube.com/watch?v=bbRY7_umo5I' }] },
+        { id: 'f6', step: '6. 微笑对称', am: true, timer: 15, title: '按住左侧鼻翼、唤醒右侧苹果肌', sets: '2 组 × 10 次（保持 3s）', desc: '手指轻按左鼻翼旁抑制抢跑，单独调动右侧苹果肌与右嘴角微笑。', videos: [] },
+        { id: 'f7', step: '7. 法令纹撑开', am: false, timer: 5, title: '口腔鼓气左右推压', sets: '1 组 × 5 次（左右各 5s）', desc: '闭唇鼓气先顶向左侧面颊撑开左侧法令纹筋膜，再转右侧平衡。', videos: [{ label: '📺 Aysel', url: 'https://www.youtube.com/watch?v=6H0wQEYqtwU' }] },
+        { id: 'f8', step: '8. 眼周平衡', am: true, timer: 30, title: '按住左眉、单练左眼提上睑肌', sets: '2 组 × 12 次(3s) + 右眉周 30s', desc: '指腹固定左眉骨防挑眉，单用左眼上眼皮睁大，随后揉右眉头至太阳穴。', videos: [] }
+      ];
+
+      const MUSCLE_DAYS = [
+        { name: 'D1 推', focus: '上胸与肩宽', tip: '练前 8min 肩袖热身 · 练后 20min 慢跑/坡走', ex: [
+          { name: '上斜哑铃卧推', sets: '4组 × 10次', cue: '上胸与锁骨下方饱满度，下放慢控 2 秒' },
+          { name: '平板杠铃卧推', sets: '4组 × 8次', cue: '沉肩收肩胛，保护肩关节' },
+          { name: '坐姿哑铃推举', sets: '4组 × 10次', cue: '肘部微前收 30°，稳定推举' },
+          { name: '哑铃侧平举', sets: '5组 × 15次', cue: '⭐ 视觉加宽核心：三角肌中束高次数泵感' },
+          { name: '龙门架绳索夹胸', sets: '3组 × 12次', cue: '顶峰挤压胸肌中缝 1 秒' },
+          { name: '绳索下压', sets: '4组 × 12次', cue: '主攻肱三头肌（占大臂 2/3），锁死大臂' }
+        ]},
+        { name: 'D2 拉', focus: '倒三角与体态', tip: '练前 8min 胸椎活动 · 练后 20min 慢跑/坡走', ex: [
+          { name: '宽握高位下拉', sets: '4组 × 10次', cue: '⭐ 倒三角核心：下拉至上胸打开背阔肌' },
+          { name: '坐姿绳索划船', sets: '4组 × 10次', cue: '挺胸沉肩，向肚脐拉动增厚中背' },
+          { name: '单臂哑铃划船', sets: '3组 × 12次', cue: '平衡左右背阔肌发力，向髋部画弧' },
+          { name: '绳索面拉', sets: '4组 × 15次', cue: '⭐ 体态矫正必练：拉向额头外旋，改善含胸' },
+          { name: '直臂下压', sets: '3组 × 12次', cue: '孤立背阔肌下沿，全程绷紧' },
+          { name: '哑铃交替弯举', sets: '4组 × 12次', cue: '顶峰旋腕挤压肱二头肌' }
+        ]},
+        { name: 'D3 下肢核心', focus: '促睾与收腰', tip: '腿日不额外长跑，练后充分拉伸放松', ex: [
+          { name: '杠铃深蹲', sets: '4组 × 8次', cue: '核心绷紧，蹲至大腿平行地面' },
+          { name: '罗马尼亚硬拉', sets: '4组 × 10次', cue: '屈髋后推，拉伸腘绳肌与臀部' },
+          { name: '坐姿腿屈伸', sets: '3组 × 12次', cue: '顶峰停顿 1 秒雕刻线条' },
+          { name: '农夫行走', sets: '4组 × 40步', cue: '挺胸收腹，强化核心与斜方稳定' },
+          { name: '悬垂举腿', sets: '4组 × 12次', cue: '卷起骨盆向上，不借力甩腿' },
+          { name: '平板支撑', sets: '3组 × 60秒', cue: '收紧核心臀部，腰不塌不撅' }
+        ]},
+        { name: 'D4 上肢强化', focus: '肩臂轮廓精雕', tip: '可选 20min 坡度快走，稳住 11%–13% 体脂', ex: [
+          { name: '上斜史密斯卧推', sets: '4组 × 10次', cue: '轨迹稳定，专注上胸孤立泵感' },
+          { name: '哑铃侧平举', sets: '5组 × 15次', cue: '⭐ 一周 2 次刺激中束，稳步拓宽肩线' },
+          { name: '蝴蝶机反向飞鸟', sets: '4组 × 15次', cue: '强化后束，肩颈侧面更立体' },
+          { name: '辅助引体向上', sets: '4组 × 10次', cue: '全程控制下放，打开背阔肌' },
+          { name: '仰卧杠铃臂屈伸', sets: '4组 × 12次', cue: '强化三头长头，撑满短袖袖口' },
+          { name: '牧师凳弯举', sets: '4组 × 12次', cue: '防借力，打造清晰手臂线条' }
+        ]}
+      ];
+
+      const XUNJI_TEXT = `第1天 推（上胸与肩宽）\n上斜哑铃卧推 4组 10次\n平板杠铃卧推 4组 8次\n坐姿哑铃推举 4组 10次\n哑铃侧平举 5组 15次\n龙门架绳索夹胸 3组 12次\n绳索下压 4组 12次\n\n第2天 拉（倒三角背阔与体态）\n宽握高位下拉 4组 10次\n坐姿绳索划船 4组 10次\n单臂哑铃划船 3组 12次\n绳索面拉 4组 15次\n直臂下压 3组 12次\n哑铃交替弯举 4组 12次\n\n第3天 下肢与核心\n杠铃深蹲 4组 8次\n罗马尼亚硬拉 4组 10次\n坐姿腿屈伸 3组 12次\n农夫行走 4组 40次\n悬垂举腿 4组 12次\n平板支撑 3组 60秒\n\n第4天 上肢轮廓强化\n上斜史密斯卧推 4组 10次\n哑铃侧平举 5组 15次\n蝴蝶机反向飞鸟 4组 15次\n辅助引体向上 4组 10次\n仰卧杠铃臂屈伸 4组 12次\n牧师凳弯举 4组 12次`;
+
+      const GROCERY = [
+        { cat: '🏬 Costco 2人周囤货 (~$72)', items: [
+          ['鸡胸肉 / 去皮鸡腿肉 5 lb', '$17.50'], ['冷冻去尾大虾仁 2 lb', '$14.99'],
+          ['瘦牛肉/牛腱肉 2.5 lb', '$18.50'], ['24 枚大鸡蛋 + 希腊酸奶大桶', '$12.50'],
+          ['西兰花 + 蓝莓/香蕉', '$9.00']
+        ]},
+        { cat: '🛒 Trader Joe\'s 补鲜 (~$38)', items: [
+          ['巴沙鱼/海鲈鱼柳 + 嫩豆腐', '$13.50'], ['紫薯/红薯 + 糙米藜麦包', '$10.50'],
+          ['波斯小黄瓜 + 彩椒 + 菠菜/娃娃菜', '$14.00']
+        ]},
+        { cat: '🏮 中国超市调料（一次囤用 1–2 月）', items: [
+          ['新奥尔良烤肉腌料 + 减盐生抽 + 蚝油', '~$12'],
+          ['葱姜料酒 + 镇江香醋 + 孜然粉 + 零卡代糖', '~$14']
+        ]}
+      ];
+
+      // ---- Navigation ----
+      window.switchTab = name => {
+        ['today', 'meals', 'face', 'muscle', 'grocery'].forEach(t => {
+          document.getElementById('view-' + t).classList.toggle('hidden', t !== name);
+        });
+        document.querySelectorAll('.nav-tab').forEach(b => {
+          b.classList.toggle('active', b.dataset.nav === name);
+        });
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      };
+
+      // ---- Progress & Streak Calculation ----
+      function dayScore(log) {
+        if (!log) return 0;
+        const m = Object.values(log.meals || {}).filter(Boolean).length;
+        const f = Object.values(log.face || {}).filter(Boolean).length;
+        const mu = Object.values(log.muscle || {}).filter(Boolean).length;
+        const w = Math.min(8, log.water || 0);
+        // Total 26 points (4 meals + 8 face + 6 muscle + 8 water)
+        return Math.min(100, Math.round(((m + f + mu + w) / 26) * 100));
+      }
+
+      function calcStreak() {
+        let streak = 0;
+        const d = new Date(now);
+        for (let i = 0; i < 60; i++) {
+          const k = dateKeyOf(d);
+          const sc = dayScore(store.days[k]);
+          if (sc > 0) { streak++; d.setDate(d.getDate() - 1); }
+          else if (i === 0) { d.setDate(d.getDate() - 1); } // allow today not started yet
+          else break;
+        }
+        return streak;
+      }
+
+      // ---- Render Today Dashboard ----
+      function renderToday() {
+        const mCnt = Object.values(todayLog.meals).filter(Boolean).length;
+        const fCnt = FACE_STEPS.filter(s => todayLog.face[s.id]).length;
+        const md = store.muscleDay || 0;
+        const muCnt = MUSCLE_DAYS[md].ex.filter((_, ei) => todayLog.muscle[`d${md}_${ei}`]).length;
+        const wCnt = todayLog.water || 0;
+        const pct = dayScore(todayLog);
+
+        document.getElementById('ring-pct').textContent = `${pct}%`;
+        const circ = 245;
+        document.getElementById('ring-fg').setAttribute('stroke-dashoffset', String(circ - (circ * pct) / 100));
+        document.getElementById('stat-meals').textContent = `${mCnt} / 4`;
+        document.getElementById('stat-face').textContent = `${fCnt} / 8`;
+        document.getElementById('stat-muscle').textContent = `${muCnt} / 6`;
+        document.getElementById('stat-water').textContent = `${wCnt} / 8 杯`;
+        document.getElementById('streak-num').textContent = calcStreak();
+
+        const waveText = activeMealDay <= 1 ? '第 1 轮备餐 · 周一–二' : activeMealDay <= 3 ? '第 2 轮备餐 · 周三–四' : '第 3 轮备餐 · 周五–日';
+        document.getElementById('today-wave-tag').textContent = waveText;
+
+        const quickItems = [
+          { id: 'q_am_face', title: '🌅 早起洗漱 3min 脸部速练（动作 5+6+8）', desc: '中线开合 + 唤醒右侧苹果肌 + 左眼提上睑肌耐力' },
+          { id: 'q_chew', title: '🍱 午晚餐双侧均衡小口咀嚼', desc: '戒纯右嚼，左右同时或 3–5 口交替，静息时后槽牙留 1–2mm 缝' },
+          { id: 'q_supp', title: '🍌 练前香蕉 + 肌酸 5g / 练后 1 勺乳清蛋白', desc: `今日计划：${MUSCLE_DAYS[md].name}（${MUSCLE_DAYS[md].focus}）` },
+          { id: 'q_pm_face', title: '🌙 睡前 5min 脸部完整 8 步 + 平躺仰睡', desc: '热敷右侧 + 表层/口内松解 + 膝下垫枕防右侧翻身压脸' }
+        ];
+        document.getElementById('today-quick-list').innerHTML = quickItems.map(it => {
+          const done = Boolean(todayLog.quick[it.id]);
+          return `
+            <div class="check-item ${done ? 'done' : ''}" onclick="toggleQuick('${it.id}')">
+              <div class="check-box">${done ? '✓' : ''}</div>
+              <div class="check-body">
+                <div class="check-title">${it.title}</div>
+                <div class="check-desc">${it.desc}</div>
+              </div>
+            </div>`;
+        }).join('');
+
+        // 14-day heatmap
+        const cells = [];
+        for (let i = 13; i >= 0; i--) {
+          const d = new Date(now);
+          d.setDate(now.getDate() - i);
+          const k = dateKeyOf(d);
+          const sc = dayScore(store.days[k]);
+          const lv = sc >= 70 ? 'lv3' : sc >= 35 ? 'lv2' : sc > 0 ? 'lv1' : '';
+          cells.push(`<div class="heat-cell ${lv} ${i === 0 ? 'today' : ''}"><span>${d.getDate()}</span><span style="font-size:0.55rem;opacity:0.8;">${sc > 0 ? sc + '%' : '·'}</span></div>`);
+        }
+        document.getElementById('heatmap-grid').innerHTML = cells.join('');
+      }
+
+      window.toggleQuick = id => {
+        todayLog.quick[id] = !todayLog.quick[id];
+        save(); renderToday();
+        if (todayLog.quick[id]) toast('✅ 今日核心项已打卡');
+      };
+
+      window.addWater = () => {
+        todayLog.water = (todayLog.water || 0) >= 10 ? 0 : (todayLog.water || 0) + 1;
+        save(); renderToday();
+        toast(`💧 今日饮水 ${todayLog.water} 杯`);
+      };
+
+      // ---- Render Meals ----
+      function renderMeals() {
+        document.getElementById('meal-days-pills').innerHTML = DAYS.map((d, i) =>
+          `<button type="button" class="pill-btn ${i === activeMealDay ? 'active' : ''}" onclick="selectMealDay(${i})">${d}</button>`
+        ).join('');
+        const wave = activeMealDay <= 1 ? '第 1 轮备餐 · 周一–周二 (2天)' : activeMealDay <= 3 ? '第 2 轮备餐 · 周三–周四 (2天)' : '第 3 轮备餐 · 周五–周日 (3天)';
+        document.getElementById('meal-wave-title').textContent = wave;
+
+        const slots = [
+          { key: 'bf', label: '🌅 早餐 Breakfast', pool: MEAL_POOLS.bf },
+          { key: 'ln', label: '🍱 午餐 Lunch', pool: MEAL_POOLS.ln },
+          { key: 'sn', label: '🍌 加餐 / 练前后', pool: MEAL_POOLS.sn },
+          { key: 'dn', label: '🌙 晚餐 Dinner', pool: MEAL_POOLS.dn }
+        ];
+        let eatenKcal = 0;
+        document.getElementById('mobile-meals-list').innerHTML = slots.map(s => {
+          const idx = (store.swaps[`${activeMealDay}_${s.key}`] || activeMealDay) % s.pool.length;
+          const m = s.pool[idx];
+          const done = Boolean(todayLog.meals[s.key]);
+          if (done) eatenKcal += m.kcal;
+          return `
+            <div class="check-item ${done ? 'done' : ''}" onclick="toggleMeal('${s.key}')">
+              <div class="check-box">${done ? '✓' : ''}</div>
+              <div class="check-body">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <span class="tag">${s.label}</span>
+                  <button type="button" class="btn-xs" onclick="event.stopPropagation();swapMeal('${s.key}',${idx})">🔄 换</button>
+                </div>
+                <div class="check-title" style="margin-top:6px;">${m.title}</div>
+                <div class="check-desc">${m.items}</div>
+                <div class="muted" style="margin-top:4px;font-weight:700;">约 ${m.kcal} kcal（个人参考，2人备餐按比例加倍）</div>
+              </div>
+            </div>`;
+        }).join('');
+        document.getElementById('meal-eaten-kcal').textContent = `已吃 ${eatenKcal} kcal`;
+      }
+      window.selectMealDay = i => { activeMealDay = i; renderMeals(); };
+      window.toggleMeal = k => { todayLog.meals[k] = !todayLog.meals[k]; save(); renderMeals(); renderToday(); };
+      window.swapMeal = (k, cur) => { store.swaps[`${activeMealDay}_${k}`] = cur + 1; save(); renderMeals(); };
+
+      // ---- Render Face Symmetry ----
+      let faceMode = 'all';
+      window.setFaceMode = m => {
+        faceMode = m;
+        document.getElementById('pill-face-all').classList.toggle('active', m === 'all');
+        document.getElementById('pill-face-am').classList.toggle('active', m === 'am');
+        renderFace();
+      };
+      function renderFace() {
+        const list = faceMode === 'am' ? FACE_STEPS.filter(s => s.am) : FACE_STEPS;
+        document.getElementById('mobile-face-list').innerHTML = list.map(s => {
+          const done = Boolean(todayLog.face[s.id]);
+          const vids = s.videos.map(v => `<a href="${v.url}" target="_blank" rel="noopener noreferrer" class="link-chip" onclick="event.stopPropagation()">${v.label} ↗</a>`).join('');
+          return `
+            <div class="check-item ${done ? 'done' : ''}" onclick="toggleFace('${s.id}')">
+              <div class="check-box">${done ? '✓' : ''}</div>
+              <div class="check-body">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <span class="tag">${s.step}</span>
+                  <button type="button" class="btn-xs" onclick="event.stopPropagation();setFaceTimer(${s.timer});toggleFaceTimer();">⏱️ ${s.timer}s</button>
+                </div>
+                <div class="check-title" style="margin-top:6px;">${s.title}</div>
+                <div style="font-size:0.74rem;font-weight:700;color:var(--primary);margin-top:2px;">${s.sets}</div>
+                <div class="check-desc">${s.desc}</div>
+                ${vids}
+              </div>
+            </div>`;
+        }).join('');
+      }
+      window.toggleFace = id => { todayLog.face[id] = !todayLog.face[id]; save(); renderFace(); renderToday(); };
+
+      // Face Timer
+      let fSec = 30, fInt = null;
+      const fmt = s => `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
+      window.setFaceTimer = s => { clearInterval(fInt); fInt = null; fSec = s; document.getElementById('face-timer-txt').textContent = fmt(fSec); document.getElementById('btn-face-timer').textContent = '▶ 开始'; };
+      window.toggleFaceTimer = () => {
+        const b = document.getElementById('btn-face-timer');
+        if (fInt) { clearInterval(fInt); fInt = null; b.textContent = '▶ 继续'; return; }
+        if (fSec <= 0) fSec = 30;
+        b.textContent = '⏸ 暂停';
+        fInt = setInterval(() => {
+          fSec--; document.getElementById('face-timer-txt').textContent = fmt(fSec);
+          if (fSec <= 0) { clearInterval(fInt); fInt = null; b.textContent = '✅ 完成'; beep(); toast('⏰ 脸部动作计时结束'); }
+        }, 1000);
+      };
+
+      // ---- Render Muscle 4-Day Split ----
+      function renderMuscle() {
+        const md = store.muscleDay || 0;
+        document.getElementById('muscle-days-pills').innerHTML = MUSCLE_DAYS.map((d, i) =>
+          `<button type="button" class="pill-btn ${i === md ? 'active' : ''}" onclick="selectMuscleDay(${i})">${d.name} · ${d.focus}</button>`
+        ).join('');
+        const cur = MUSCLE_DAYS[md];
+        document.getElementById('muscle-day-tip').textContent = cur.tip;
+        document.getElementById('mobile-muscle-list').innerHTML = cur.ex.map((e, ei) => {
+          const k = `d${md}_${ei}`, done = Boolean(todayLog.muscle[k]);
+          return `
+            <div class="check-item ${done ? 'done' : ''}" onclick="toggleMuscle('${k}')">
+              <div class="check-box">${done ? '✓' : ''}</div>
+              <div class="check-body">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <span class="tag">${e.sets}</span>
+                  <button type="button" class="btn-xs" onclick="event.stopPropagation();setRestTimer(90);toggleRestTimer();">⏱️ 休 90s</button>
+                </div>
+                <div class="check-title" style="margin-top:6px;">${ei + 1}. ${e.name}</div>
+                <div class="check-desc">${e.cue}</div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+      window.selectMuscleDay = i => { store.muscleDay = i; save(); renderMuscle(); renderToday(); };
+      window.toggleMuscle = k => { todayLog.muscle[k] = !todayLog.muscle[k]; save(); renderMuscle(); renderToday(); };
+      window.copyXunji = () => {
+        navigator.clipboard.writeText(XUNJI_TEXT).then(() => toast('📋 已复制！打开「训记」文本导入'));
+      };
+
+      // Rest Timer
+      let rSec = 90, rInt = null;
+      window.setRestTimer = s => { clearInterval(rInt); rInt = null; rSec = s; document.getElementById('rest-timer-txt').textContent = fmt(rSec); document.getElementById('btn-rest-timer').textContent = '▶ 休息'; };
+      window.toggleRestTimer = () => {
+        const b = document.getElementById('btn-rest-timer');
+        if (rInt) { clearInterval(rInt); rInt = null; b.textContent = '▶ 继续'; return; }
+        if (rSec <= 0) rSec = 90;
+        b.textContent = '⏸ 暂停';
+        rInt = setInterval(() => {
+          rSec--; document.getElementById('rest-timer-txt').textContent = fmt(rSec);
+          if (rSec <= 0) { clearInterval(rInt); rInt = null; b.textContent = '✅ 下一组'; beep(); toast('🏋️ 休息结束，开始下一组！'); }
+        }, 1000);
+      };
+
+      // ---- Render Grocery ----
+      function renderGrocery() {
+        document.getElementById('mobile-grocery-list').innerHTML = GROCERY.map((g, gi) => `
+          <section class="card">
+            <div class="card-head"><h2 class="card-title">${g.cat}</h2></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${g.items.map(([name, price], ii) => {
+                const k = `${gi}_${ii}`, done = Boolean(store.grocery[k]);
+                return `
+                  <div class="check-item ${done ? 'done' : ''}" style="padding:10px;" onclick="toggleG('${k}')">
+                    <div class="check-box">${done ? '✓' : ''}</div>
+                    <div class="check-body" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                      <span class="check-title" style="font-size:0.82rem;">${name}</span>
+                      <span class="muted" style="font-weight:700;white-space:nowrap;">${price}</span>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </section>`).join('');
+      }
+      window.toggleG = k => { store.grocery[k] = !store.grocery[k]; save(); renderGrocery(); };
+
+      renderToday();
+      renderMeals();
+      renderFace();
+      renderMuscle();
+      renderGrocery();
+    })();
+  </script>
+</body>
+</html>
