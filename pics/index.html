@@ -364,11 +364,27 @@
       }
       showStatus('🔄 正在校验私有仓库权限...');
       try {
-        const r = await fetch(`https://api.github.com/repos/${repo}`, {
-          headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
-        });
+        const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' };
+        const r = await fetch(`https://api.github.com/repos/${repo}`, { headers });
+        if (r.status === 401) {
+          showStatus('❌ Token 无效、复制不完整或已被吊销（HTTP 401）。请到 GitHub 重新生成新 Token。', true);
+          return;
+        }
         if (!r.ok) {
-          showStatus(`❌ 连接失败（HTTP ${r.status}）：请确认 Token 具有 ${repo} 的 Contents 读写权限。`, true); return;
+          // Auto-diagnose which private repos this token CAN access
+          let hint = '';
+          try {
+            const lr = await fetch('https://api.github.com/user/repos?affiliation=owner&per_page=30', { headers });
+            if (lr.ok) {
+              const all = await lr.json();
+              const priv = all.filter(x => x.private).map(x => x.full_name);
+              hint = priv.length
+                ? ` 该 Token 当前仅授权了私有库：${priv.join(', ')}`
+                : ' 该 Token 当前未授权任何私有仓库（请去 GitHub Token 设置勾选 pics-vault 并开启 Contents: Read and write）。';
+            }
+          } catch (e) {}
+          showStatus(`❌ 无法访问 ${repo}（HTTP ${r.status}）。${hint}`, true);
+          return;
         }
         const info = await r.json();
         if (!info.private) {
