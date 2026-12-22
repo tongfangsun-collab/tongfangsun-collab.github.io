@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Pics · 私密加密相册</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pics" />
+  <meta name="theme-color" content="#090d16" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #243044;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #10b981;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .pin-dot {
+      width: 14px; height: 14px; border-radius: 999px;
+      border: 2px solid #475569; transition: all 0.15s;
+    }
+    .pin-dot.filled { background: #10b981; border-color: #10b981; transform: scale(1.1); }
+    .num-key {
+      height: 58px; border-radius: 16px;
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid #263245;
+      font-size: 1.35rem; font-weight: 700; color: #f8fafc;
+      cursor: pointer; transition: transform 0.1s, background 0.15s;
+    }
+    .num-key:active { transform: scale(0.95); background: #10b981; }
+  </style>
+</head>
+<body class="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+
+  <!-- FULLSCREEN LOCK SCREEN -->
+  <div id="lock-screen" class="min-h-screen flex flex-col items-center justify-center p-6">
+    <div class="w-full max-w-xs space-y-6 text-center">
+      <div class="space-y-2">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center text-3xl">🔒</div>
+        <h1 class="text-xl font-extrabold tracking-tight">Pics · 私密相册</h1>
+        <p class="text-xs text-slate-400">仅限本人访问 · AES-GCM 加密 + GitHub 私有库存储</p>
+      </div>
+
+      <!-- PIN Dots -->
+      <div class="flex items-center justify-center gap-4 py-1" id="pin-dots">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+
+      <div id="pin-error" class="text-xs text-rose-400 font-semibold h-4"></div>
+
+      <!-- Numeric Keypad -->
+      <div class="grid grid-cols-3 gap-3">
+        <button type="button" class="num-key" onclick="pressPin('1')">1</button>
+        <button type="button" class="num-key" onclick="pressPin('2')">2</button>
+        <button type="button" class="num-key" onclick="pressPin('3')">3</button>
+        <button type="button" class="num-key" onclick="pressPin('4')">4</button>
+        <button type="button" class="num-key" onclick="pressPin('5')">5</button>
+        <button type="button" class="num-key" onclick="pressPin('6')">6</button>
+        <button type="button" class="num-key" onclick="pressPin('7')">7</button>
+        <button type="button" class="num-key" onclick="pressPin('8')">8</button>
+        <button type="button" class="num-key" onclick="pressPin('9')">9</button>
+        <button type="button" class="num-key text-sm text-slate-400" onclick="clearPin()">清空</button>
+        <button type="button" class="num-key" onclick="pressPin('0')">0</button>
+        <button type="button" class="num-key text-base text-slate-300" onclick="backspacePin()">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- UNLOCKED PRIVATE GALLERY APP -->
+  <div id="app-screen" class="hidden min-h-screen pb-16">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 bg-[#090d16]/90 backdrop-blur-md border-b border-[var(--border)]">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-lg font-extrabold tracking-tight">🔒 Pics</span>
+          <span id="vault-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-semibold">📱 仅本机</span>
+          <span id="photo-count" class="text-xs text-slate-400">0 张照片</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <button type="button" onclick="syncAllToGitHub()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer">⬆️ 同步私有库</button>
+          <button type="button" onclick="pullFromGitHub()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold cursor-pointer">⬇️ 云端拉取</button>
+          <button type="button" onclick="toggleConfig()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold cursor-pointer">⚙️ GitHub 设置</button>
+          <button type="button" onclick="lockVault()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 font-bold cursor-pointer">🔒 锁定</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-5 space-y-5">
+      <!-- Status Toast Banner -->
+      <div id="status-bar" class="hidden px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-semibold"></div>
+
+      <!-- GitHub Private Repo Config Drawer -->
+      <section id="gh-config-box" class="hidden p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">☁️ 连接你的 GitHub 私有仓库（绝不对外公开）</h2>
+            <p class="text-slate-400 mt-0.5">
+              Token 仅保存在你当前浏览器的本地存储中，<strong>不会写入公开网页代码</strong>。系统会强制校验目标仓库必须为 <strong>Private</strong>。
+            </p>
+          </div>
+          <div class="flex gap-1.5 flex-wrap">
+            <button type="button" onclick="setRepoPreset('tongfangsun-collab/pics-vault')" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 hover:border-emerald-500 text-slate-200 cursor-pointer">pics-vault</button>
+            <button type="button" onclick="setRepoPreset('tongfangsun-collab/face-rating-vault')" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 hover:border-emerald-500 text-slate-200 cursor-pointer">face-rating-vault</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <input id="gh-repo-in" type="text" value="tongfangsun-collab/pics-vault" placeholder="owner/private-repo" class="sm:col-span-5 px-3 py-2 rounded-xl bg-[#090d16] border border-slate-700 text-slate-100 focus:outline-none focus:border-emerald-500" />
+          <input id="gh-token-in" type="password" placeholder="粘贴你的 GitHub Token (github_pat_...)" class="sm:col-span-5 px-3 py-2 rounded-xl bg-[#090d16] border border-slate-700 text-slate-100 focus:outline-none focus:border-emerald-500" />
+          <div class="sm:col-span-2 flex gap-1.5">
+            <button type="button" onclick="connectGitHub()" class="flex-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer">连接</button>
+            <button type="button" onclick="disconnectGitHub()" class="px-2.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-rose-400 cursor-pointer" title="断开">断</button>
+          </div>
+        </div>
+        <div class="text-slate-400">
+          提示：确保 Token 在
+          <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline">GitHub Token 设置 ↗</a>
+          中拥有所选私有仓库（如 <code class="text-slate-200">pics-vault</code>）的 <strong>Contents: Read and write</strong> 权限。
+        </div>
+      </section>
+
+      <!-- Upload + Filter Bar -->
+      <section class="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Category Filters -->
+        <div id="cat-pills" class="flex items-center gap-1.5 flex-wrap text-xs"></div>
+
+        <!-- Upload Controls -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <select id="upload-cat" class="px-3 py-2 rounded-xl bg-[#090d16] border border-slate-700 text-slate-100">
+            <option value="生活">📸 生活</option>
+            <option value="健身">🏋️ 健身</option>
+            <option value="旅行">✈️ 旅行</option>
+            <option value="私密">💖 私密</option>
+          </select>
+          <input id="upload-note" type="text" placeholder="备注（可选）" class="w-32 sm:w-40 px-3 py-2 rounded-xl bg-[#090d16] border border-slate-700 text-slate-100 focus:outline-none focus:border-emerald-500" />
+          <label class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer transition">
+            ➕ 上传加密照片
+            <input type="file" accept="image/*" multiple class="hidden" onchange="handleUpload(event)" />
+          </label>
+        </div>
+      </section>
+
+      <!-- Photo Grid -->
+      <section id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></section>
+
+      <!-- Empty State -->
+      <section id="gallery-empty" class="hidden p-12 rounded-2xl bg-[var(--surface)] border border-dashed border-[var(--border)] text-center space-y-2">
+        <div class="text-4xl">🖼️</div>
+        <div class="text-sm font-bold text-slate-200">相册还没有照片</div>
+        <p class="text-xs text-slate-400">点击右上角「➕ 上传加密照片」，或点击「⬇️ 云端拉取」恢复你存在 GitHub 私有库里的照片。</p>
+      </section>
+    </main>
+  </div>
+
+  <!-- FULLSCREEN LIGHTBOX MODAL -->
+  <div id="lightbox" class="hidden fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-between p-4">
+    <div class="w-full max-w-5xl flex items-center justify-between text-xs text-slate-300">
+      <div id="lb-meta" class="font-semibold"></div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="downloadCurrent()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold cursor-pointer">⬇️ 下载</button>
+        <button type="button" onclick="deleteCurrent()" class="px-3 py-1.5 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white font-semibold cursor-pointer">🗑️ 删除</button>
+        <button type="button" onclick="closeLightbox()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">✕ 关闭</button>
+      </div>
+    </div>
+    <div class="flex-1 w-full flex items-center justify-center relative overflow-hidden my-3">
+      <button type="button" onclick="navLightbox(-1)" class="absolute left-2 z-10 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl cursor-pointer">‹</button>
+      <img id="lb-img" src="" alt="preview" class="max-h-[78vh] max-w-full object-contain rounded-xl" />
+      <button type="button" onclick="navLightbox(1)" class="absolute right-2 z-10 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl cursor-pointer">›</button>
+    </div>
+    <div id="lb-note" class="text-xs text-slate-400 h-5"></div>
+  </div>
+
+  <script>
+    // ---- Security: PIN 0524 (SHA-256 hash only) & AES-GCM 256-bit ----
+    const PIN_HASH_HEX = '46f49d091f363e178735bf21688c989bab23fafad4af2cd01b818b944084c4cf';
+    const DB_NAME = 'PicsPrivateVaultDB';
+    const STORE_NAME = 'photos';
+    const GH_CFG_KEY = 'pics_private_gh_cfg_v1';
+    const CATEGORIES = ['全部', '生活', '健身', '旅行', '私密'];
+
+    let pinBuffer = '';
+    let sessionPin = null;
+    let activeCat = '全部';
+    let renderedCards = [];
+    let lbIndex = -1;
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function deriveKey(pin, salt) {
+      const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: 60000, hash: 'SHA-256' },
+        km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+      );
+    }
+
+    async function encryptText(plainText, pin) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveKey(pin, salt);
+      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plainText));
+      return { mode: 'aes-gcm', salt: Array.from(salt), iv: Array.from(iv), data: Array.from(new Uint8Array(cipher)) };
+    }
+
+    async function decryptText(payload, pin) {
+      const key = await deriveKey(pin, new Uint8Array(payload.salt));
+      const plain = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: new Uint8Array(payload.iv) },
+        key, new Uint8Array(payload.data)
+      );
+      return new TextDecoder().decode(plain);
+    }
+
+    // ---- PIN Keypad ----
+    function updatePinDots() {
+      const dots = document.querySelectorAll('#pin-dots .pin-dot');
+      dots.forEach((d, i) => d.classList.toggle('filled', i < pinBuffer.length));
+    }
+    window.pressPin = async digit => {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += digit;
+      updatePinDots();
+      document.getElementById('pin-error').textContent = '';
+      if (pinBuffer.length === 4) {
+        const hex = await sha256Hex(pinBuffer);
+        if (hex === PIN_HASH_HEX) {
+          sessionPin = pinBuffer;
+          pinBuffer = '';
+          updatePinDots();
+          document.getElementById('lock-screen').classList.add('hidden');
+          document.getElementById('app-screen').classList.remove('hidden');
+          updateGhUI();
+          const cfg = getGhCfg();
+          if (!cfg.token) document.getElementById('gh-config-box').classList.remove('hidden');
+          renderCats();
+          await renderGallery();
+        } else {
+          document.getElementById('pin-error').textContent = '密码错误，请重新输入';
+          setTimeout(() => { pinBuffer = ''; updatePinDots(); }, 250);
+        }
+      }
+    };
+    window.backspacePin = () => { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); };
+    window.clearPin = () => { pinBuffer = ''; updatePinDots(); };
+
+    document.addEventListener('keydown', e => {
+      if (!sessionPin) {
+        if (/^[0-9]$/.test(e.key)) pressPin(e.key);
+        else if (e.key === 'Backspace') backspacePin();
+      } else if (!document.getElementById('lightbox').classList.contains('hidden')) {
+        if (e.key === 'Escape') closeLightbox();
+        else if (e.key === 'ArrowLeft') navLightbox(-1);
+        else if (e.key === 'ArrowRight') navLightbox(1);
+      }
+    });
+
+    window.lockVault = () => {
+      sessionPin = null;
+      renderedCards = [];
+      document.getElementById('gallery-grid').innerHTML = '';
+      document.getElementById('app-screen').classList.add('hidden');
+      document.getElementById('lock-screen').classList.remove('hidden');
+    };
+
+    // ---- IndexedDB ----
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(STORE_NAME)) {
+            req.result.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function dbAll() {
+      const db = await openDB();
+      return new Promise((res, rej) => {
+        const r = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll();
+        r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error);
+      });
+    }
+    async function dbPut(item) {
+      const db = await openDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(item);
+        tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+      });
+    }
+    async function dbDel(id) {
+      const db = await openDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+      });
+    }
+
+    // ---- Status Banner ----
+    function showStatus(msg, isError = false) {
+      const el = document.getElementById('status-bar');
+      el.textContent = msg;
+      el.className = isError
+        ? 'px-4 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 text-xs font-semibold'
+        : 'px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-semibold';
+      clearTimeout(window._stT);
+      window._stT = setTimeout(() => el.classList.add('hidden'), 5000);
+    }
+
+    // ---- GitHub Private Vault Sync ----
+    function getGhCfg() {
+      try {
+        const raw = localStorage.getItem(GH_CFG_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { repo: 'tongfangsun-collab/pics-vault', token: '' };
+    }
+    function saveGhCfg(cfg) {
+      localStorage.setItem(GH_CFG_KEY, JSON.stringify(cfg));
+      updateGhUI();
+    }
+    function updateGhUI() {
+      const cfg = getGhCfg();
+      const badge = document.getElementById('vault-badge');
+      document.getElementById('gh-repo-in').value = cfg.repo || 'tongfangsun-collab/pics-vault';
+      if (cfg.token) {
+        badge.textContent = `☁️ ${cfg.repo.split('/')[1]} (Private)`;
+        badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/35 font-semibold';
+        document.getElementById('gh-token-in').placeholder = '已连接 Token（如需更换可重新粘贴）';
+      } else {
+        badge.textContent = '📱 仅本机（未连私有库）';
+        badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-semibold';
+      }
+    }
+    window.toggleConfig = () => document.getElementById('gh-config-box').classList.toggle('hidden');
+    window.setRepoPreset = repo => { document.getElementById('gh-repo-in').value = repo; };
+
+    window.connectGitHub = async () => {
+      const repo = (document.getElementById('gh-repo-in').value || '').trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
+      const token = (document.getElementById('gh-token-in').value || '').trim();
+      if (!repo.includes('/') || !token) {
+        showStatus('⚠️ 请输入私有仓库名和 GitHub Token', true); return;
+      }
+      showStatus('🔄 正在校验私有仓库权限...');
+      try {
+        const r = await fetch(`https://api.github.com/repos/${repo}`, {
+          headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+        });
+        if (!r.ok) {
+          showStatus(`❌ 连接失败（HTTP ${r.status}）：请确认 Token 具有 ${repo} 的 Contents 读写权限。`, true); return;
+        }
+        const info = await r.json();
+        if (!info.private) {
+          showStatus('🚫 安全拦截：目标仓库是 Public（公开）仓库！仅允许同步到 Private 私有仓库。', true); return;
+        }
+        saveGhCfg({ repo, token });
+        document.getElementById('gh-token-in').value = '';
+        document.getElementById('gh-config-box').classList.add('hidden');
+        showStatus(`✅ 已安全连接私有仓库 ${repo}！正在拉取云端照片...`);
+        await pullFromGitHub();
+      } catch (e) {
+        showStatus('❌ 网络连接失败，请重试。', true);
+      }
+    };
+
+    window.disconnectGitHub = () => {
+      saveGhCfg({ repo: 'tongfangsun-collab/pics-vault', token: '' });
+      document.getElementById('gh-token-in').value = '';
+      showStatus('🔌 已断开连接并清除本机保存的 Token。');
+    };
+
+    function utf8ToB64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      return btoa(bin);
+    }
+    function b64ToUtf8(b64) {
+      const bin = atob(b64.replace(/\s/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function compressImg(dataUrl, maxDim = 1600, q = 0.86) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width >= height) { height = Math.round(height * (maxDim / width)); width = maxDim; }
+            else { width = Math.round(width * (maxDim / height)); height = maxDim; }
+          }
+          const c = document.createElement('canvas');
+          c.width = width; c.height = height;
+          c.getContext('2d').drawImage(img, 0, 0, width, height);
+          resolve(c.toDataURL('image/jpeg', q));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    async function pushItemToGitHub(item) {
+      const cfg = getGhCfg();
+      if (!cfg.token) return false;
+      const path = `photos/${item.id}.json`;
+      const payload = { id: item.id, cat: item.cat, note: item.note, createdAt: item.createdAt, encrypted: item.encrypted };
+      const body = { message: `Add encrypted pic ${item.id}`, content: utf8ToB64(JSON.stringify(payload)) };
+      if (item.ghSha) body.sha = item.ghSha;
+      const r = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${path}`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const d = await r.json();
+      item.synced = true;
+      item.ghSha = d.content && d.content.sha ? d.content.sha : item.ghSha;
+      await dbPut(item);
+      return true;
+    }
+
+    window.syncAllToGitHub = async () => {
+      const cfg = getGhCfg();
+      if (!cfg.token) { document.getElementById('gh-config-box').classList.remove('hidden'); showStatus('⚠️ 请先粘贴 Token 连接私有仓库', true); return; }
+      const unsynced = (await dbAll()).filter(i => !i.synced);
+      if (unsynced.length === 0) { showStatus('✅ 所有照片均已加密备份到 GitHub 私有库！'); return; }
+      showStatus(`⬆️ 正在加密上传 ${unsynced.length} 张照片...`);
+      let ok = 0;
+      for (const it of unsynced) {
+        try { await pushItemToGitHub(it); ok++; } catch (e) { console.error(e); }
+      }
+      await renderGallery();
+      showStatus(`✅ 已加密同步 ${ok} / ${unsynced.length} 张照片至 GitHub 私有库！`);
+    };
+
+    window.pullFromGitHub = async () => {
+      const cfg = getGhCfg();
+      if (!cfg.token) { document.getElementById('gh-config-box').classList.remove('hidden'); showStatus('⚠️ 请先粘贴 Token 连接私有仓库', true); return; }
+      showStatus('⬇️ 正在从 GitHub 私有库拉取照片...');
+      try {
+        const r = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/photos`, {
+          headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json' }
+        });
+        if (r.status === 404) { showStatus('📭 私有仓库中暂无照片，上传一张试试吧！'); return; }
+        if (!r.ok) { showStatus(`❌ 拉取失败（HTTP ${r.status}）`, true); return; }
+        const files = (await r.json()).filter(f => f.type === 'file' && f.name.endsWith('.json'));
+        const localMap = new Map((await dbAll()).map(i => [i.id, i]));
+        let pulled = 0;
+        for (const f of files) {
+          const id = f.name.replace(/\.json$/, '');
+          if (localMap.has(id)) {
+            const ex = localMap.get(id);
+            if (!ex.synced || ex.ghSha !== f.sha) { ex.synced = true; ex.ghSha = f.sha; await dbPut(ex); }
+            continue;
+          }
+          const fr = await fetch(f.url, { headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json' } });
+          if (!fr.ok) continue;
+          const fj = await fr.json();
+          const parsed = JSON.parse(b64ToUtf8(fj.content));
+          parsed.synced = true; parsed.ghSha = fj.sha;
+          await dbPut(parsed);
+          pulled++;
+        }
+        await renderGallery();
+        showStatus(pulled > 0 ? `✅ 已从私有库拉取并解密 ${pulled} 张照片！` : '✅ 本机相册已与云端私有库完全同步。');
+      } catch (e) {
+        showStatus('❌ 拉取失败，请检查网络或 Token 权限。', true);
+      }
+    };
+
+    async function deleteRemote(item) {
+      const cfg = getGhCfg();
+      if (!cfg.token || !item || !item.synced) return;
+      try {
+        const path = `photos/${item.id}.json`;
+        let sha = item.ghSha;
+        if (!sha) {
+          const r = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${path}`, {
+            headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json' }
+          });
+          if (r.ok) sha = (await r.json()).sha;
+        }
+        if (!sha) return;
+        await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${path}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: `Delete pic ${item.id}`, sha })
+        });
+      } catch (e) {}
+    }
+
+    // ---- Upload & Gallery ----
+    window.handleUpload = async ev => {
+      if (!sessionPin) return;
+      const files = Array.from(ev.target.files || []);
+      if (files.length === 0) return;
+      const cat = document.getElementById('upload-cat').value || '生活';
+      const note = (document.getElementById('upload-note').value || '').trim();
+      const cfg = getGhCfg();
+      showStatus(`🔐 正在加密处理 ${files.length} 张照片...`);
+      let syncedN = 0;
+      for (const file of files) {
+        const dataUrl = await new Promise(res => {
+          const r = new FileReader(); r.onload = e => res(e.target.result); r.readAsDataURL(file);
+        });
+        const comp = await compressImg(dataUrl);
+        const encrypted = await encryptText(comp, sessionPin);
+        const item = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          cat, note,
+          createdAt: new Date().toLocaleString('zh-CN', { hour12: false }),
+          encrypted,
+          synced: false
+        };
+        await dbPut(item);
+        if (cfg.token) {
+          try { await pushItemToGitHub(item); syncedN++; } catch (e) { console.error(e); }
+        }
+      }
+      document.getElementById('upload-note').value = '';
+      ev.target.value = '';
+      await renderGallery();
+      showStatus(cfg.token ? `✅ 已加密上传 ${syncedN}/${files.length} 张照片到 GitHub 私有库！` : `✅ 已加密保存 ${files.length} 张照片到本机。`);
+    };
+
+    function renderCats() {
+      document.getElementById('cat-pills').innerHTML = CATEGORIES.map(c =>
+        `<button type="button" onclick="selectCat('${c}')" class="px-3 py-1.5 rounded-xl font-bold cursor-pointer transition ${c === activeCat ? 'bg-emerald-600 text-white' : 'bg-[#090d16] border border-slate-700 text-slate-400 hover:text-white'}">${c}</button>`
+      ).join('');
+    }
+    window.selectCat = c => { activeCat = c; renderCats(); renderGallery(); };
+
+    async function renderGallery() {
+      if (!sessionPin) return;
+      const all = (await dbAll()).sort((a, b) => (a.id < b.id ? 1 : -1));
+      const filtered = activeCat === '全部' ? all : all.filter(i => i.cat === activeCat);
+      document.getElementById('photo-count').textContent = `${all.length} 张照片`;
+
+      const grid = document.getElementById('gallery-grid');
+      const empty = document.getElementById('gallery-empty');
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        renderedCards = [];
+        return;
+      }
+      empty.classList.add('hidden');
+
+      const cards = [];
+      for (const item of filtered) {
+        try {
+          const dataUrl = await decryptText(item.encrypted, sessionPin);
+          cards.push({ item, dataUrl });
+        } catch (e) {}
+      }
+      renderedCards = cards;
+
+      grid.innerHTML = cards.map(({ item, dataUrl }, idx) => `
+        <div onclick="openLightbox(${idx})" class="group relative rounded-2xl overflow-hidden bg-[var(--surface)] border border-[var(--border)] cursor-pointer aspect-[4/5]">
+          <img src="${dataUrl}" alt="${item.note || item.cat}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-2.5 text-[11px]">
+            <div class="flex items-center justify-between gap-1">
+              <span class="px-1.5 py-0.5 rounded bg-white/15 text-white font-semibold">${item.cat || '生活'}</span>
+              <span class="${item.synced ? 'text-emerald-400' : 'text-slate-300'} font-semibold">${item.synced ? '☁️ 私有库' : '📱 本机'}</span>
+            </div>
+            ${item.note ? `<div class="text-white font-semibold truncate mt-1">${item.note}</div>` : ''}
+            <div class="text-slate-300/80 text-[10px] mt-0.5">${item.createdAt}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ---- Lightbox ----
+    window.openLightbox = idx => {
+      if (!renderedCards[idx]) return;
+      lbIndex = idx;
+      const { item, dataUrl } = renderedCards[idx];
+      document.getElementById('lb-img').src = dataUrl;
+      document.getElementById('lb-meta').textContent = `${item.cat} · ${item.createdAt} · ${item.synced ? '☁️ 已存私有库' : '📱 仅本机'}`;
+      document.getElementById('lb-note').textContent = item.note || '';
+      document.getElementById('lightbox').classList.remove('hidden');
+    };
+    window.closeLightbox = () => document.getElementById('lightbox').classList.add('hidden');
+    window.navLightbox = dir => {
+      if (renderedCards.length === 0) return;
+      openLightbox((lbIndex + dir + renderedCards.length) % renderedCards.length);
+    };
+    window.downloadCurrent = () => {
+      const c = renderedCards[lbIndex]; if (!c) return;
+      const a = document.createElement('a');
+      a.href = c.dataUrl; a.download = `pic_${c.item.id}.jpg`; a.click();
+    };
+    window.deleteCurrent = async () => {
+      const c = renderedCards[lbIndex]; if (!c) return;
+      if (!confirm('确定删除这张照片吗？（将同时从本机与 GitHub 私有库删除）')) return;
+      await deleteRemote(c.item);
+      await dbDel(c.item.id);
+      closeLightbox();
+      await renderGallery();
+      showStatus('🗑️ 已删除照片');
+    };
+  </script>
+</body>
+</html>
