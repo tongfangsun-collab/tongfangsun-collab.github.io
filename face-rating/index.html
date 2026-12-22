@@ -233,12 +233,13 @@
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4 shadow-sm">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
-          <h2 class="text-base font-bold flex items-center gap-2">
+          <h2 class="text-base font-bold flex items-center gap-2 flex-wrap">
             <span>🔒 我的私密颜值相册</span>
             <span id="album-status-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold">已锁定</span>
+            <span id="gh-sync-badge" class="hidden text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 font-semibold">☁️ 私有库未连接</span>
           </h2>
           <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-            照片仅加密保存在你本机浏览器的 IndexedDB 中（不上传任何服务器），需要输入密码才能查看。
+            双重隐私保护：照片先在本机使用密码 AES-GCM 加密，支持同步到你的 <strong>GitHub 私有仓库（不对外公开）</strong>，换设备输入密码即可拉取查看。
           </p>
         </div>
         <div id="album-toolbar" class="hidden flex flex-wrap items-center gap-2">
@@ -254,11 +255,14 @@
             <option value="bare">素颜照</option>
             <option value="makeup">带妆照</option>
           </select>
+          <button type="button" onclick="toggleGhConfig()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition cursor-pointer">
+            ☁️ GitHub 私有库同步
+          </button>
           <button type="button" onclick="lockAlbum()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition cursor-pointer">
             🔒 立即锁定
           </button>
           <button type="button" onclick="clearAlbum()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[var(--border)] text-rose-500 bg-[var(--background)] hover:border-rose-500 transition cursor-pointer">
-            🗑️ 清空
+            🗑️ 清空本地
           </button>
         </div>
       </div>
@@ -268,7 +272,7 @@
         <div class="text-3xl">🔐</div>
         <div class="text-sm font-bold">相册已加密锁定 · 仅限本人查看</div>
         <p class="text-xs text-[var(--muted-foreground)] max-w-md">
-          请输入访问密码解锁你的私密颜值记录。所有照片在本地使用密码加密存储，切勿泄露密码。
+          请输入访问密码解锁你的私密颜值记录。所有照片先经 AES-GCM 加密，可安全同步至你的 GitHub 私有仓库（不对外公开）。
         </p>
         <div class="flex items-center gap-2 w-full max-w-xs">
           <input id="album-pin-input" type="password" inputmode="numeric" placeholder="输入相册密码" onkeydown="if(event.key==='Enter') unlockAlbum()" class="flex-1 px-3 py-2 rounded-xl text-xs border border-[var(--border)] bg-[var(--card)] focus:outline-none focus:border-[var(--primary)]" />
@@ -281,10 +285,41 @@
 
       <!-- Unlocked Album Content -->
       <div id="album-unlocked-view" class="hidden space-y-3">
-        <div id="album-msg" class="text-xs text-[var(--muted-foreground)] hidden"></div>
+        <!-- GitHub Private Repo Sync Bar -->
+        <div id="gh-sync-panel" class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-bold">☁️ GitHub 私有仓库云同步（仅本人可见）</span>
+              <span id="gh-repo-label" class="text-[var(--muted-foreground)] ml-1">目标仓库：tongfangsun-collab/face-rating-vault (Private)</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="syncAllToGitHub()" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold cursor-pointer">⬆️ 上传同步到私有库</button>
+              <button type="button" onclick="pullFromGitHub()" class="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-semibold cursor-pointer">⬇️ 从私有库拉取</button>
+              <button type="button" onclick="toggleGhConfig()" class="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-semibold cursor-pointer">⚙️ 设置 Token</button>
+            </div>
+          </div>
+
+          <div id="gh-sync-config" class="hidden pt-2.5 border-t border-dashed border-[var(--border)] space-y-2.5">
+            <div class="text-[var(--muted-foreground)] leading-relaxed">
+              <strong>首次配置（1 分钟）：</strong>前往
+              <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" class="underline text-[var(--primary)] font-semibold">GitHub Fine-Grained Token 页面 ↗</a>
+              → Repository access 选 <strong>Only select repositories → face-rating-vault</strong> → Permissions 选 <strong>Contents: Read and write</strong> → 生成并粘贴下方（Token 仅保存在你当前浏览器，不会公开）。
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input id="gh-repo-input" type="text" value="tongfangsun-collab/face-rating-vault" placeholder="owner/repo" class="sm:col-span-5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)]" />
+              <input id="gh-token-input" type="password" placeholder="粘贴 github_pat_... 或 ghp_... Token" class="sm:col-span-5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)]" />
+              <div class="sm:col-span-2 flex gap-1.5">
+                <button type="button" onclick="connectGitHubVault()" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold cursor-pointer">连接</button>
+                <button type="button" onclick="disconnectGitHubVault()" class="px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-rose-500 cursor-pointer" title="断开并清除Token">断</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="album-msg" class="text-xs font-semibold text-[var(--primary)] hidden"></div>
         <div id="album-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
         <div id="album-empty" class="p-8 rounded-xl bg-[var(--background)] border border-dashed border-[var(--border)] text-center text-xs text-[var(--muted-foreground)]">
-          私密相册暂无照片。你可以在上方上传生活照/素颜照/带妆照后点击「💾 保存当前照片到相册」，或点击「➕ 直接上传到相册」。
+          私密相册暂无照片。你可以在上方上传生活照/素颜照/带妆照后点击「💾 保存当前照片到相册」，或点击「⬇️ 从私有库拉取」恢复云端照片。
         </div>
       </div>
     </section>
@@ -788,6 +823,7 @@
       document.getElementById('album-unlocked-view').classList.remove('hidden');
       document.getElementById('album-toolbar').classList.remove('hidden');
       document.getElementById('album-status-badge').textContent = '已解锁 · 本地加密';
+      updateGhStatusUI();
       await renderAlbum();
     }
 
@@ -798,6 +834,7 @@
       document.getElementById('album-lock-gate').classList.remove('hidden');
       document.getElementById('album-unlocked-view').classList.add('hidden');
       document.getElementById('album-toolbar').classList.add('hidden');
+      document.getElementById('gh-sync-badge').classList.add('hidden');
       document.getElementById('album-status-badge').textContent = '已锁定';
     }
 
@@ -805,7 +842,263 @@
       const el = document.getElementById('album-msg');
       el.textContent = text;
       el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 3000);
+      clearTimeout(window._albumMsgT);
+      window._albumMsgT = setTimeout(() => el.classList.add('hidden'), 4500);
+    }
+
+    // ---- Image Compression for fast GitHub Private Vault upload ----
+    function compressDataUrl(dataUrl, maxDim = 1280, quality = 0.85) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width >= height) { height = Math.round(height * (maxDim / width)); width = maxDim; }
+            else { width = Math.round(width * (maxDim / height)); height = maxDim; }
+          }
+          const c = document.createElement('canvas');
+          c.width = width; c.height = height;
+          c.getContext('2d').drawImage(img, 0, 0, width, height);
+          resolve(c.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    // ---- GitHub Private Vault Sync (tongfangsun-collab/face-rating-vault) ----
+    const GH_CFG_KEY = 'face_rating_gh_vault_cfg_v1';
+    function getGhCfg() {
+      try {
+        const raw = localStorage.getItem(GH_CFG_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { repo: 'tongfangsun-collab/face-rating-vault', token: '' };
+    }
+    function setGhCfg(cfg) {
+      try { localStorage.setItem(GH_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+      updateGhStatusUI();
+    }
+    function updateGhStatusUI() {
+      const cfg = getGhCfg();
+      const badge = document.getElementById('gh-sync-badge');
+      const lbl = document.getElementById('gh-repo-label');
+      const repoIn = document.getElementById('gh-repo-input');
+      const tokIn = document.getElementById('gh-token-input');
+      if (repoIn) repoIn.value = cfg.repo || 'tongfangsun-collab/face-rating-vault';
+      if (tokIn && cfg.token) tokIn.placeholder = '已保存 Token（如需更换可重新粘贴）';
+      if (badge) {
+        badge.classList.toggle('hidden', !albumUnlocked);
+        if (cfg.token) {
+          badge.textContent = `☁️ 已连私有库`;
+          badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 font-semibold';
+        } else {
+          badge.textContent = '☁️ 私有库未连接';
+          badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)] font-semibold';
+        }
+      }
+      if (lbl) {
+        lbl.textContent = cfg.token
+          ? `已连接：${cfg.repo} (Private)`
+          : `目标私有库：${cfg.repo}（点击右侧「⚙️ 设置 Token」连接）`;
+      }
+    }
+
+    function toggleGhConfig() {
+      document.getElementById('gh-sync-config').classList.toggle('hidden');
+    }
+
+    async function connectGitHubVault() {
+      const repo = (document.getElementById('gh-repo-input').value || '').trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
+      const token = (document.getElementById('gh-token-input').value || '').trim();
+      if (!repo.includes('/') || !token) {
+        showAlbumMsg('⚠️ 请填写正确的仓库名（如 tongfangsun-collab/face-rating-vault）和 GitHub Token。');
+        return;
+      }
+      showAlbumMsg('🔄 正在验证私有仓库权限...');
+      try {
+        const res = await fetch(`https://api.github.com/repos/${repo}`, {
+          headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+        });
+        if (!res.ok) {
+          showAlbumMsg(`❌ 验证失败（HTTP ${res.status}）：请检查 Token 是否具有该私有仓库的 Contents 读写权限。`);
+          return;
+        }
+        const info = await res.json();
+        if (!info.private) {
+          showAlbumMsg('🚫 安全拦截：目标仓库是公开 (Public) 仓库！为防止照片泄露，仅允许同步到私有 (Private) 仓库。');
+          return;
+        }
+        setGhCfg({ repo, token });
+        document.getElementById('gh-token-input').value = '';
+        document.getElementById('gh-sync-config').classList.add('hidden');
+        showAlbumMsg(`✅ 已安全连接私有仓库 ${repo}！你可以上传或拉取加密照片了。`);
+      } catch (err) {
+        showAlbumMsg('❌ 网络请求失败，请检查网络连接后重试。');
+      }
+    }
+
+    function disconnectGitHubVault() {
+      setGhCfg({ repo: 'tongfangsun-collab/face-rating-vault', token: '' });
+      document.getElementById('gh-token-input').value = '';
+      showAlbumMsg('🔌 已断开 GitHub 私有库连接并清除本机 Token。');
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      }
+      return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+      const bin = atob(b64.replace(/\s/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function uploadItemToGitHub(item) {
+      const cfg = getGhCfg();
+      if (!cfg.token || !cfg.repo) return false;
+      const path = `photos/${item.id}.json`;
+      const payloadObj = {
+        id: item.id,
+        slot: item.slot,
+        gender: item.gender,
+        score: item.score,
+        createdAt: item.createdAt,
+        encrypted: item.encrypted
+      };
+      const body = {
+        message: `Vault sync: ${item.id}`,
+        content: utf8ToBase64(JSON.stringify(payloadObj))
+      };
+      if (item.ghSha) body.sha = item.ghSha;
+
+      const res = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${path}`, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${cfg.token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      item.synced = true;
+      item.ghSha = data.content && data.content.sha ? data.content.sha : item.ghSha;
+      await dbPut(item);
+      return true;
+    }
+
+    async function syncAllToGitHub() {
+      const cfg = getGhCfg();
+      if (!cfg.token) {
+        document.getElementById('gh-sync-config').classList.remove('hidden');
+        showAlbumMsg('⚠️ 请先配置 GitHub 私有仓库 Token。');
+        return;
+      }
+      const items = await dbGetAll();
+      const unsynced = items.filter(it => !it.synced);
+      if (unsynced.length === 0) {
+        showAlbumMsg('✅ 本机所有照片均已加密同步至 GitHub 私有库！');
+        return;
+      }
+      showAlbumMsg(`⬆️ 正在加密上传 ${unsynced.length} 张照片到私有库...`);
+      let ok = 0;
+      for (const it of unsynced) {
+        try {
+          await uploadItemToGitHub(it);
+          ok++;
+        } catch (err) {
+          console.error('Upload failed:', it.id, err);
+        }
+      }
+      await renderAlbum();
+      showAlbumMsg(`✅ 成功加密上传 ${ok} / ${unsynced.length} 张照片至 GitHub 私有库（仅本人可见）！`);
+    }
+
+    async function pullFromGitHub() {
+      const cfg = getGhCfg();
+      if (!cfg.token) {
+        document.getElementById('gh-sync-config').classList.remove('hidden');
+        showAlbumMsg('⚠️ 请先配置 GitHub 私有仓库 Token。');
+        return;
+      }
+      showAlbumMsg('⬇️ 正在从 GitHub 私有库拉取加密照片...');
+      try {
+        const res = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/photos`, {
+          headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json' }
+        });
+        if (res.status === 404) {
+          showAlbumMsg('📭 GitHub 私有库中还没有已上传的照片。');
+          return;
+        }
+        if (!res.ok) {
+          showAlbumMsg(`❌ 拉取失败（HTTP ${res.status}），请检查 Token 权限。`);
+          return;
+        }
+        const files = (await res.json()).filter(f => f.type === 'file' && f.name.endsWith('.json'));
+        const localItems = await dbGetAll();
+        const localMap = new Map(localItems.map(i => [i.id, i]));
+        let pulled = 0;
+        for (const f of files) {
+          const id = f.name.replace(/\.json$/, '');
+          if (localMap.has(id)) {
+            const existing = localMap.get(id);
+            if (!existing.synced || existing.ghSha !== f.sha) {
+              existing.synced = true;
+              existing.ghSha = f.sha;
+              await dbPut(existing);
+            }
+            continue;
+          }
+          const fRes = await fetch(f.url, {
+            headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json' }
+          });
+          if (!fRes.ok) continue;
+          const fJson = await fRes.json();
+          const parsed = JSON.parse(base64ToUtf8(fJson.content));
+          parsed.synced = true;
+          parsed.ghSha = fJson.sha;
+          await dbPut(parsed);
+          pulled++;
+        }
+        await renderAlbum();
+        showAlbumMsg(pulled > 0 ? `✅ 已从 GitHub 私有库拉取并解密 ${pulled} 张新照片！` : '✅ 本地相册已是最新，与 GitHub 私有库一致。');
+      } catch (err) {
+        console.error(err);
+        showAlbumMsg('❌ 拉取过程中发生错误，请稍后重试。');
+      }
+    }
+
+    async function deleteFromGitHub(item) {
+      const cfg = getGhCfg();
+      if (!cfg.token || !item || !item.synced) return;
+      try {
+        let sha = item.ghSha;
+        const path = `photos/${item.id}.json`;
+        if (!sha) {
+          const r = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${path}`, {
+            headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json' }
+          });
+          if (r.ok) sha = (await r.json()).sha;
+        }
+        if (!sha) return;
+        await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${path}`, {
+          method: 'DELETE',
+          headers: {
+            Authorization: `Bearer ${cfg.token}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ message: `Delete vault photo: ${item.id}`, sha })
+        });
+      } catch (e) { console.error('Remote delete skipped', e); }
     }
 
     async function saveCurrentPhotosToAlbum() {
@@ -816,18 +1109,30 @@
         return;
       }
       const score = document.getElementById('total-score').textContent;
+      const cfg = getGhCfg();
+      let syncedCount = 0;
       for (const slot of slots) {
-        const encrypted = await encryptDataUrl(photos[slot].dataUrl, sessionPin);
-        await dbPut({
+        const compressed = await compressDataUrl(photos[slot].dataUrl);
+        const encrypted = await encryptDataUrl(compressed, sessionPin);
+        const item = {
           id: `${Date.now()}_${slot}_${Math.random().toString(36).slice(2, 6)}`,
           slot,
           gender,
           score,
           createdAt: new Date().toLocaleString('zh-CN', { hour12: false }),
-          encrypted
-        });
+          encrypted,
+          synced: false
+        };
+        await dbPut(item);
+        if (cfg.token) {
+          try { await uploadItemToGitHub(item); syncedCount++; } catch (e) { console.error(e); }
+        }
       }
-      showAlbumMsg(`✅ 已加密保存 ${slots.length} 张照片到本机私密相册！`);
+      showAlbumMsg(
+        cfg.token
+          ? `✅ 已加密保存 ${slots.length} 张照片，并自动同步 ${syncedCount} 张到 GitHub 私有库！`
+          : `✅ 已加密保存 ${slots.length} 张照片到本机（连接 GitHub Token 后即可云端私密同步）。`
+      );
       await renderAlbum();
     }
 
@@ -836,19 +1141,26 @@
       const files = Array.from(ev.target.files || []);
       const slot = document.getElementById('direct-slot-type').value || 'life';
       const score = document.getElementById('total-score').textContent;
+      const cfg = getGhCfg();
       files.forEach(file => {
         const reader = new FileReader();
         reader.onload = async e => {
-          const encrypted = await encryptDataUrl(e.target.result, sessionPin);
-          await dbPut({
+          const compressed = await compressDataUrl(e.target.result);
+          const encrypted = await encryptDataUrl(compressed, sessionPin);
+          const item = {
             id: `${Date.now()}_${slot}_${Math.random().toString(36).slice(2, 6)}`,
             slot,
             gender,
             score,
             createdAt: new Date().toLocaleString('zh-CN', { hour12: false }),
-            encrypted
-          });
-          showAlbumMsg('✅ 照片已加密存入私密相册');
+            encrypted,
+            synced: false
+          };
+          await dbPut(item);
+          if (cfg.token) {
+            try { await uploadItemToGitHub(item); } catch (err) { console.error(err); }
+          }
+          showAlbumMsg(item.synced ? '✅ 照片已加密并自动同步至 GitHub 私有库' : '✅ 照片已加密存入本机私密相册');
           await renderAlbum();
         };
         reader.readAsDataURL(file);
@@ -883,6 +1195,7 @@
             <img src="${dataUrl}" alt="${item.slot}" class="w-full h-full object-cover" />
             <span class="absolute top-1.5 left-1.5 text-[11px] px-2 py-0.5 rounded-full bg-black/65 text-white font-semibold">${slotLabels[item.slot] || '照片'}</span>
             <span class="absolute top-1.5 right-1.5 text-[11px] px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">${item.score || '--'} 分</span>
+            <span class="absolute bottom-1.5 left-1.5 text-[10px] px-2 py-0.5 rounded-full ${item.synced ? 'bg-emerald-600/85 text-white' : 'bg-black/60 text-white/90'} font-semibold">${item.synced ? '☁️ 已存私有库' : '📱 仅本机'}</span>
           </div>
           <div class="p-2.5 space-y-2 text-xs">
             <div class="text-[var(--muted-foreground)] truncate">${item.createdAt} · ${item.gender === 'male' ? '👨 男' : '👩 女'}</div>
@@ -906,12 +1219,15 @@
     }
 
     async function deleteAlbumItem(id) {
+      const items = await dbGetAll();
+      const target = items.find(i => i.id === id);
+      if (target && target.synced) await deleteFromGitHub(target);
       await dbDelete(id);
       await renderAlbum();
     }
 
     async function clearAlbum() {
-      if (!confirm('确定清空本机私密相册中的所有照片吗？清空后无法恢复。')) return;
+      if (!confirm('确定清空本机私密相册缓存吗？（已同步到 GitHub 私有库的照片仍保留在云端，可随时点「从私有库拉取」恢复）')) return;
       await dbClear();
       await renderAlbum();
     }
